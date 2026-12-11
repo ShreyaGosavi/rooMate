@@ -1,47 +1,38 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
+'use client';
+import Navbar from '@/components/layout/navbar';
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import api from "@/lib/api";
-import { isLoggedIn } from "@/lib/auth";
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import api from '@/lib/api';
+import { isLoggedIn } from '@/lib/auth';
 
-const NOTICE_TYPE_CONFIG: Record<
-  string,
-  { label: string; bg: string; color: string }
-> = {
+const NOTICE_TYPE_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
   ROOMMATE_NEEDED: {
-    label: "Roommates",
-    bg: "bg-blue-50",
-    color: "text-blue-500",
+    label: 'Roommates',
+    bg: 'bg-blue-50',
+    color: 'text-blue-500',
   },
   SPARE_ITEM_GIVEAWAY: {
-    label: "For Sale",
-    bg: "bg-orange-50",
-    color: "text-orange-500",
+    label: 'For Sale',
+    bg: 'bg-orange-50',
+    color: 'text-orange-500',
   },
   MESS_RECOMMENDATION: {
-    label: "Recommendations",
-    bg: "bg-purple-50",
-    color: "text-purple-500",
+    label: 'Recommendations',
+    bg: 'bg-purple-50',
+    color: 'text-purple-500',
   },
-  GENERAL: { label: "General", bg: "bg-[#f0f7f7]", color: "text-[#061b32]/60" },
+  GENERAL: { label: 'General', bg: 'bg-[#f0f7f7]', color: 'text-[#061b32]/60' },
 };
 
-const TABS = [
-  "All Posts",
-  "Roommates",
-  "For Sale",
-  "Recommendations",
-  "General",
-];
+const TABS = ['All Posts', 'Roommates', 'For Sale', 'Recommendations', 'General'];
 const TAB_TO_TYPE: Record<string, string | null> = {
-  "All Posts": null,
-  Roommates: "ROOMMATE_NEEDED",
-  "For Sale": "SPARE_ITEM_GIVEAWAY",
-  Recommendations: "MESS_RECOMMENDATION",
-  General: "GENERAL",
+  'All Posts': null,
+  Roommates: 'ROOMMATE_NEEDED',
+  'For Sale': 'SPARE_ITEM_GIVEAWAY',
+  Recommendations: 'MESS_RECOMMENDATION',
+  General: 'GENERAL',
 };
 
 export default function CommunityDetailPage() {
@@ -50,20 +41,20 @@ export default function CommunityDetailPage() {
   const [community, setCommunity] = useState<any>(null);
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("All Posts");
+  const [activeTab, setActiveTab] = useState('All Posts');
   const [isMember, setIsMember] = useState(false);
   const [joining, setJoining] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-  const [myId, setMyId] = useState("");
+  const [myId, setMyId] = useState('');
   const [loggedIn, setLoggedIn] = useState(false);
-  const [myName, setMyName] = useState("");
+  const [myName, setMyName] = useState('');
   const [myListings, setMyListings] = useState<any[]>([]);
 
-  const [postType, setPostType] = useState("GENERAL");
-  const [postTitle, setPostTitle] = useState("");
-  const [postDesc, setPostDesc] = useState("");
-  const [postListingId, setPostListingId] = useState("");
-  const [postLocationLink, setPostLocationLink] = useState("");
+  const [postType, setPostType] = useState('GENERAL');
+  const [postTitle, setPostTitle] = useState('');
+  const [postDesc, setPostDesc] = useState('');
+  const [postListingId, setPostListingId] = useState('');
+  const [postLocationLink, setPostLocationLink] = useState('');
   const [posting, setPosting] = useState(false);
 
   useEffect(() => {
@@ -71,14 +62,14 @@ export default function CommunityDetailPage() {
     setLoggedIn(li);
     if (li) {
       try {
-        const token = localStorage.getItem("accessToken");
+        const token = localStorage.getItem('accessToken');
         if (token) {
-          const payload = JSON.parse(atob(token.split(".")[1]));
+          const payload = JSON.parse(atob(token.split('.')[1]));
           setMyId(payload.sub);
         }
       } catch {}
       api
-        .get("/api/listings/my")
+        .get('/api/listings/my')
         .then((r) => setMyListings(r.data || []))
         .catch(() => {});
     }
@@ -88,19 +79,15 @@ export default function CommunityDetailPage() {
 
   const fetchCommunity = async () => {
     try {
-      const res = await api.get("/api/communities?query=");
+      const res = await api.get('/api/communities?query=');
       const all = res.data.communities || res.data || [];
       const found = all.find((c: any) => c.id === params.id);
       if (found) setCommunity(found);
       if (isLoggedIn()) {
         try {
-          const myRes = await api.get("/api/communities/my");
-          const myData = Array.isArray(myRes.data)
-            ? myRes.data
-            : myRes.data?.communities || [];
-          const myIds = myData.map(
-            (c: any) => c.communityId || c.community?.id || c.id,
-          );
+          const myRes = await api.get('/api/communities/my');
+          const myData = Array.isArray(myRes.data) ? myRes.data : myRes.data?.communities || [];
+          const myIds = myData.map((c: any) => c.communityId || c.community?.id || c.id);
           setIsMember(myIds.includes(params.id as string));
         } catch {}
       }
@@ -128,7 +115,7 @@ export default function CommunityDetailPage() {
 
   const joinCommunity = async () => {
     if (!loggedIn) {
-      router.push("/login");
+      router.push('/login');
       return;
     }
     setJoining(true);
@@ -157,9 +144,8 @@ export default function CommunityDetailPage() {
     setPosting(true);
     try {
       const metadata: any = { postedByName: myName };
-      if (postType === "ROOMMATE_NEEDED" && postListingId)
-        metadata.listingId = postListingId;
-      if (postType === "MESS_RECOMMENDATION" && postLocationLink)
+      if (postType === 'ROOMMATE_NEEDED' && postListingId) metadata.listingId = postListingId;
+      if (postType === 'MESS_RECOMMENDATION' && postLocationLink)
         metadata.locationLink = postLocationLink;
 
       const res = await api.post(`/api/communities/${params.id}/notices`, {
@@ -169,11 +155,11 @@ export default function CommunityDetailPage() {
         metadata,
       });
       setNotices((prev) => [res.data, ...prev]);
-      setPostTitle("");
-      setPostDesc("");
-      setPostType("GENERAL");
-      setPostListingId("");
-      setPostLocationLink("");
+      setPostTitle('');
+      setPostDesc('');
+      setPostType('GENERAL');
+      setPostListingId('');
+      setPostLocationLink('');
       setShowCreate(false);
     } catch {
     } finally {
@@ -194,10 +180,10 @@ export default function CommunityDetailPage() {
     const mins = Math.floor(diff / 60000);
     const hrs = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
-    if (mins < 1) return "Just now";
+    if (mins < 1) return 'Just now';
     if (mins < 60) return `${mins} min ago`;
-    if (hrs < 24) return `${hrs} hour${hrs > 1 ? "s" : ""} ago`;
-    if (days === 1) return "Yesterday";
+    if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+    if (days === 1) return 'Yesterday';
     return `${days} days ago`;
   };
 
@@ -210,22 +196,18 @@ export default function CommunityDetailPage() {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#9fdbda]/20 text-xl font-bold text-[#061b32]">
-                {community?.name?.slice(0, 2).toUpperCase() || ".."}
+                {community?.name?.slice(0, 2).toUpperCase() || '..'}
               </div>
               <div>
                 <h1 className="text-xl font-bold text-[#061b32]">
-                  {community?.name || "Community"}
+                  {community?.name || 'Community'}
                 </h1>
-                <p className="text-sm text-[#061b32]/50 mt-0.5">
-                  Connect. Share. Help each other.
-                </p>
+                <p className="text-sm text-[#061b32]/50 mt-0.5">Connect. Share. Help each other.</p>
                 <div className="flex items-center gap-3 mt-2">
                   <span className="rounded-full bg-[#f0f7f7] px-2.5 py-0.5 text-xs text-[#061b32]/50">
-                    {community?.type === "COLLEGE" ? "College" : "Company"}
+                    {community?.type === 'COLLEGE' ? 'College' : 'Company'}
                   </span>
-                  <span className="text-xs text-[#061b32]/40">
-                    {community?.city}
-                  </span>
+                  <span className="text-xs text-[#061b32]/40">{community?.city}</span>
                   {community?.officialWebsite && (
                     <a
                       href={community.officialWebsite}
@@ -265,7 +247,7 @@ export default function CommunityDetailPage() {
                   disabled={joining}
                   className="rounded-xl border border-[#e2e8f0] px-4 py-2 text-sm font-medium text-[#061b32]/50 hover:border-red-200 hover:text-red-400 transition-all disabled:opacity-50"
                 >
-                  {joining ? "Leaving..." : "Leave"}
+                  {joining ? 'Leaving...' : 'Leave'}
                 </button>
               ) : (
                 <button
@@ -273,7 +255,7 @@ export default function CommunityDetailPage() {
                   disabled={joining}
                   className="rounded-xl bg-[#061b32] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
                 >
-                  {joining ? "Joining..." : "Join Community"}
+                  {joining ? 'Joining...' : 'Join Community'}
                 </button>
               )}
             </div>
@@ -285,7 +267,7 @@ export default function CommunityDetailPage() {
             <button
               key={tab}
               onClick={() => handleTabChange(tab)}
-              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all -mb-px ${activeTab === tab ? "border-[#9fdbda] text-[#061b32]" : "border-transparent text-[#061b32]/40 hover:text-[#061b32]"}`}
+              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all -mb-px ${activeTab === tab ? 'border-[#9fdbda] text-[#061b32]' : 'border-transparent text-[#061b32]/40 hover:text-[#061b32]'}`}
             >
               {tab}
             </button>
@@ -325,9 +307,7 @@ export default function CommunityDetailPage() {
             </div>
             <p className="font-semibold text-[#061b32]">No posts yet</p>
             <p className="text-sm text-[#061b32]/40 mt-1">
-              {isMember
-                ? "Be the first to post!"
-                : "Join the community to post"}
+              {isMember ? 'Be the first to post!' : 'Join the community to post'}
             </p>
             {isMember && (
               <button
@@ -342,17 +322,14 @@ export default function CommunityDetailPage() {
           <div className="space-y-4">
             {notices.map((n) => {
               const config = NOTICE_TYPE_CONFIG[n.type] || {
-                label: "General",
-                bg: "bg-[#f0f7f7]",
-                color: "text-[#061b32]/60",
+                label: 'General',
+                bg: 'bg-[#f0f7f7]',
+                color: 'text-[#061b32]/60',
               };
               const isOwner = n.postedById === myId;
               const meta = n.metadata as any;
               return (
-                <div
-                  key={n.id}
-                  className="rounded-2xl border border-[#e2e8f0] bg-white p-5"
-                >
+                <div key={n.id} className="rounded-2xl border border-[#e2e8f0] bg-white p-5">
                   <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#9fdbda]/20 text-sm font-bold text-[#061b32]">
                       {n.postedById?.slice(0, 2).toUpperCase()}
@@ -360,9 +337,7 @@ export default function CommunityDetailPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold text-[#061b32] text-sm">
-                            {n.title}
-                          </h3>
+                          <h3 className="font-semibold text-[#061b32] text-sm">{n.title}</h3>
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-medium ${config.bg} ${config.color}`}
                           >
@@ -370,9 +345,7 @@ export default function CommunityDetailPage() {
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <p className="text-xs text-[#061b32]/30">
-                            {formatTime(n.createdAt)}
-                          </p>
+                          <p className="text-xs text-[#061b32]/30">{formatTime(n.createdAt)}</p>
                           {isOwner && (
                             <button
                               onClick={() => deletePost(n.id)}
@@ -398,7 +371,7 @@ export default function CommunityDetailPage() {
                       </p>
 
                       {/* Listing link for ROOMMATE_NEEDED */}
-                      {n.type === "ROOMMATE_NEEDED" && meta?.listingId && (
+                      {n.type === 'ROOMMATE_NEEDED' && meta?.listingId && (
                         <Link
                           href={`/listings/${meta.listingId}`}
                           className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100 transition-colors"
@@ -418,51 +391,46 @@ export default function CommunityDetailPage() {
                       )}
 
                       {/* Location link for MESS_RECOMMENDATION */}
-                      {n.type === "MESS_RECOMMENDATION" &&
-                        meta?.locationLink && (
-                          <a
-                            href={meta.locationLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-600 hover:bg-purple-100 transition-colors"
+                      {n.type === 'MESS_RECOMMENDATION' && meta?.locationLink && (
+                        <a
+                          href={meta.locationLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-600 hover:bg-purple-100 transition-colors"
+                        >
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                           >
-                            <svg
-                              width="12"
-                              height="12"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                              <circle cx="12" cy="10" r="3" />
-                            </svg>
-                            View on Maps →
-                          </a>
-                        )}
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          View on Maps →
+                        </a>
+                      )}
 
                       <div className="mt-3 flex items-center justify-between">
                         <p className="text-xs text-[#061b32]/30">
-                          {meta?.postedByName || "Community Member"}
+                          {meta?.postedByName || 'Community Member'}
                         </p>
                         {n.postedById !== myId && (
                           <button
                             onClick={async () => {
                               if (!isLoggedIn()) {
-                                window.location.href = "/login";
+                                window.location.href = '/login';
                                 return;
                               }
                               try {
-                                const res = await api.post(
-                                  "/api/conversations",
-                                  { otherUserId: n.postedById },
-                                );
+                                const res = await api.post('/api/conversations', {
+                                  otherUserId: n.postedById,
+                                });
                                 window.location.href = `/conversations?id=${res.data._id}`;
                               } catch (e: any) {
-                                alert(
-                                  e?.response?.data?.message ||
-                                    "Failed to open conversation",
-                                );
+                                alert(e?.response?.data?.message || 'Failed to open conversation');
                               }
                             }}
                             className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-xs font-medium text-[#061b32] hover:border-[#9fdbda] transition-colors"
@@ -515,19 +483,17 @@ export default function CommunityDetailPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#061b32]">
-                  Post Type
-                </label>
+                <label className="mb-2 block text-sm font-medium text-[#061b32]">Post Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(NOTICE_TYPE_CONFIG).map(([key, val]) => (
                     <button
                       key={key}
                       onClick={() => {
                         setPostType(key);
-                        setPostListingId("");
-                        setPostLocationLink("");
+                        setPostListingId('');
+                        setPostLocationLink('');
                       }}
-                      className={`rounded-xl border py-2 text-xs font-medium transition-all ${postType === key ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+                      className={`rounded-xl border py-2 text-xs font-medium transition-all ${postType === key ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`}
                     >
                       {val.label}
                     </button>
@@ -536,9 +502,7 @@ export default function CommunityDetailPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-[#061b32]">
-                  Title
-                </label>
+                <label className="mb-1.5 block text-sm font-medium text-[#061b32]">Title</label>
                 <input
                   value={postTitle}
                   onChange={(e) => setPostTitle(e.target.value)}
@@ -561,13 +525,11 @@ export default function CommunityDetailPage() {
               </div>
 
               {/* Listing picker for ROOMMATE_NEEDED */}
-              {postType === "ROOMMATE_NEEDED" && (
+              {postType === 'ROOMMATE_NEEDED' && (
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-[#061b32]">
-                    Link your listing{" "}
-                    <span className="text-[#061b32]/40 font-normal">
-                      (optional)
-                    </span>
+                    Link your listing{' '}
+                    <span className="text-[#061b32]/40 font-normal">(optional)</span>
                   </label>
                   {myListings.length > 0 ? (
                     <select
@@ -584,9 +546,7 @@ export default function CommunityDetailPage() {
                     </select>
                   ) : (
                     <div className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] px-4 py-2.5">
-                      <p className="text-sm text-[#061b32]/40">
-                        No listings yet —
-                      </p>
+                      <p className="text-sm text-[#061b32]/40">No listings yet —</p>
                       <Link
                         href="/listings/create"
                         className="text-sm text-[#9fdbda] hover:opacity-80"
@@ -599,13 +559,11 @@ export default function CommunityDetailPage() {
               )}
 
               {/* Location link for MESS_RECOMMENDATION */}
-              {postType === "MESS_RECOMMENDATION" && (
+              {postType === 'MESS_RECOMMENDATION' && (
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-[#061b32]">
-                    Google Maps link{" "}
-                    <span className="text-[#061b32]/40 font-normal">
-                      (optional)
-                    </span>
+                    Google Maps link{' '}
+                    <span className="text-[#061b32]/40 font-normal">(optional)</span>
                   </label>
                   <input
                     value={postLocationLink}
@@ -621,7 +579,7 @@ export default function CommunityDetailPage() {
                 disabled={posting || !postTitle || !postDesc}
                 className="w-full rounded-xl bg-[#9fdbda] py-3 text-sm font-semibold text-[#061b32] hover:opacity-90 disabled:opacity-50 transition-opacity"
               >
-                {posting ? "Posting..." : "Post"}
+                {posting ? 'Posting...' : 'Post'}
               </button>
             </div>
           </div>

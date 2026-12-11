@@ -1,9 +1,9 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import api from "@/lib/api";
+'use client';
+import Navbar from '@/components/layout/navbar';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import api from '@/lib/api';
 
 type Property = {
   id: string;
@@ -42,7 +42,7 @@ type CommunityRequest = {
 
 export default function AdminPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"properties" | "communities">("properties");
+  const [tab, setTab] = useState<'properties' | 'communities'>('properties');
   const [properties, setProperties] = useState<Property[]>([]);
   const [communities, setCommunities] = useState<CommunityRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,12 +50,12 @@ export default function AdminPage() {
   const [selected, setSelected] = useState<Property | null>(null);
   const [proofUrl, setProofUrl] = useState<string | null>(null);
   const [proofLoading, setProofLoading] = useState(false);
-  const [ownerEmail, setOwnerEmail] = useState<string>("");
+  const [ownerEmail, setOwnerEmail] = useState<string>('');
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
+    const token = localStorage.getItem('accessToken');
     if (!token) {
-      router.push("/login");
+      router.push('/login');
       return;
     }
     fetchAll();
@@ -65,12 +65,12 @@ export default function AdminPage() {
     setLoading(true);
     try {
       const [pRes, cRes] = await Promise.allSettled([
-        api.get("/api/admin/properties/pending"),
-        api.get("/api/admin/communities/requests"),
+        api.get('/api/admin/properties/pending'),
+        api.get('/api/admin/communities/requests'),
       ]);
-      if (pRes.status === "fulfilled")
+      if (pRes.status === 'fulfilled')
         setProperties(pRes.value.data.results ?? pRes.value.data ?? []);
-      if (cRes.status === "fulfilled") setCommunities(cRes.value.data ?? []);
+      if (cRes.status === 'fulfilled') setCommunities(cRes.value.data ?? []);
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export default function AdminPage() {
   const openProperty = async (p: Property) => {
     setSelected(p);
     setProofUrl(null);
-    setOwnerEmail("");
+    setOwnerEmail('');
     if (p.ownershipProof) {
       setProofLoading(true);
       try {
@@ -92,26 +92,23 @@ export default function AdminPage() {
     }
     try {
       const userRes = await api.get(`/api/auth/users/${p.ownerId}`);
-      setOwnerEmail(userRes.data.email ?? "");
+      setOwnerEmail(userRes.data.email ?? '');
     } catch {}
   };
 
-  const verifyProperty = async (
-    id: string,
-    status: "VERIFIED" | "REJECTED",
-  ) => {
+  const verifyProperty = async (id: string, status: 'VERIFIED' | 'REJECTED') => {
     setActionLoading(id + status);
     try {
-      let ownerEmail = "";
+      let ownerEmail = '';
       ownerEmail =
         ownerEmail ||
         (selected?.ownerId
           ? (
               await api
                 .get(`/api/auth/users/${selected.ownerId}`)
-                .catch(() => ({ data: { email: "" } }))
+                .catch(() => ({ data: { email: '' } }))
             ).data.email
-          : "");
+          : '');
       await api.patch(`/api/admin/properties/${id}/verify`, {
         status,
         ownerEmail,
@@ -119,16 +116,13 @@ export default function AdminPage() {
       setProperties((prev) => prev.filter((p) => p.id !== id));
       setSelected(null);
     } catch {
-      alert("Action failed");
+      alert('Action failed');
     } finally {
       setActionLoading(null);
     }
   };
 
-  const updateCommunity = async (
-    id: string,
-    status: "APPROVED" | "REJECTED",
-  ) => {
+  const updateCommunity = async (id: string, status: 'APPROVED' | 'REJECTED') => {
     setActionLoading(id + status);
     try {
       await api.patch(`/api/admin/communities/requests/${id}/status`, {
@@ -136,17 +130,17 @@ export default function AdminPage() {
       });
       setCommunities((prev) => prev.filter((c) => c.id !== id));
     } catch {
-      alert("Action failed");
+      alert('Action failed');
     } finally {
       setActionLoading(null);
     }
   };
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
+    new Date(d).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
     });
 
   const parseRules = (rules: string) => {
@@ -174,26 +168,22 @@ export default function AdminPage() {
             <p className="text-xs font-medium text-[#061b32]/50 uppercase tracking-wide">
               Pending Properties
             </p>
-            <p className="mt-1 text-3xl font-bold text-[#061b32]">
-              {properties.length}
-            </p>
+            <p className="mt-1 text-3xl font-bold text-[#061b32]">{properties.length}</p>
           </div>
           <div className="rounded-2xl border border-[#e2e8f0] bg-white p-5">
             <p className="text-xs font-medium text-[#061b32]/50 uppercase tracking-wide">
               Community Requests
             </p>
-            <p className="mt-1 text-3xl font-bold text-[#061b32]">
-              {communities.length}
-            </p>
+            <p className="mt-1 text-3xl font-bold text-[#061b32]">{communities.length}</p>
           </div>
         </div>
 
         <div className="mb-6 flex gap-2">
-          {(["properties", "communities"] as const).map((t) => (
+          {(['properties', 'communities'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-full px-5 py-2 text-sm font-medium transition-all capitalize ${tab === t ? "bg-[#061b32] text-white" : "bg-white border border-[#e2e8f0] text-[#061b32]/60 hover:bg-[#f0f7f7]"}`}
+              className={`rounded-full px-5 py-2 text-sm font-medium transition-all capitalize ${tab === t ? 'bg-[#061b32] text-white' : 'bg-white border border-[#e2e8f0] text-[#061b32]/60 hover:bg-[#f0f7f7]'}`}
             >
               {t}
             </button>
@@ -201,9 +191,9 @@ export default function AdminPage() {
         </div>
 
         {/* Main content + detail panel */}
-        <div className={`flex gap-6 ${selected ? "items-start" : ""}`}>
+        <div className={`flex gap-6 ${selected ? 'items-start' : ''}`}>
           {/* List */}
-          <div className={selected ? "w-[40%] shrink-0" : "w-full"}>
+          <div className={selected ? 'w-[40%] shrink-0' : 'w-full'}>
             {loading ? (
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
@@ -213,15 +203,11 @@ export default function AdminPage() {
                   />
                 ))}
               </div>
-            ) : tab === "properties" ? (
+            ) : tab === 'properties' ? (
               properties.length === 0 ? (
                 <div className="rounded-2xl border border-[#e2e8f0] bg-white p-16 text-center">
-                  <p className="text-lg font-semibold text-[#061b32]">
-                    No pending properties
-                  </p>
-                  <p className="mt-1 text-sm text-[#061b32]/40">
-                    All listings have been reviewed.
-                  </p>
+                  <p className="text-lg font-semibold text-[#061b32]">No pending properties</p>
+                  <p className="mt-1 text-sm text-[#061b32]/40">All listings have been reviewed.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -229,7 +215,7 @@ export default function AdminPage() {
                     <div
                       key={p.id}
                       onClick={() => openProperty(p)}
-                      className={`cursor-pointer rounded-2xl border bg-white p-4 transition-all hover:border-[#9fdbda]/50 ${selected?.id === p.id ? "border-[#9fdbda]" : "border-[#e2e8f0]"}`}
+                      className={`cursor-pointer rounded-2xl border bg-white p-4 transition-all hover:border-[#9fdbda]/50 ${selected?.id === p.id ? 'border-[#9fdbda]' : 'border-[#e2e8f0]'}`}
                     >
                       <div className="flex gap-3">
                         {p.images?.[0] && (
@@ -240,9 +226,7 @@ export default function AdminPage() {
                           />
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-[#061b32] text-sm">
-                            {p.title}
-                          </p>
+                          <p className="font-semibold text-[#061b32] text-sm">{p.title}</p>
                           <p className="text-xs text-[#061b32]/50 mt-0.5">
                             {p.locality}, {p.city}
                           </p>
@@ -262,22 +246,15 @@ export default function AdminPage() {
               )
             ) : communities.length === 0 ? (
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-16 text-center">
-                <p className="text-lg font-semibold text-[#061b32]">
-                  No community requests
-                </p>
-                <p className="mt-1 text-sm text-[#061b32]/40">
-                  All requests have been reviewed.
-                </p>
+                <p className="text-lg font-semibold text-[#061b32]">No community requests</p>
+                <p className="mt-1 text-sm text-[#061b32]/40">All requests have been reviewed.</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {communities.map((c) => {
                   const cr = c as any;
                   return (
-                    <div
-                      key={c.id}
-                      className="rounded-2xl border border-[#e2e8f0] bg-white p-5"
-                    >
+                    <div key={c.id} className="rounded-2xl border border-[#e2e8f0] bg-white p-5">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-[#061b32]">
@@ -306,9 +283,7 @@ export default function AdminPage() {
                             )}
                           </div>
                           {cr.email && (
-                            <p className="mt-1.5 text-xs text-[#061b32]/50">
-                              📧 {cr.email}
-                            </p>
+                            <p className="mt-1.5 text-xs text-[#061b32]/50">📧 {cr.email}</p>
                           )}
                           <p className="mt-1.5 text-xs text-[#061b32]/40">
                             Requested {formatDate(c.createdAt)}
@@ -316,22 +291,18 @@ export default function AdminPage() {
                         </div>
                         <div className="flex shrink-0 gap-2">
                           <button
-                            onClick={() => updateCommunity(c.id, "APPROVED")}
+                            onClick={() => updateCommunity(c.id, 'APPROVED')}
                             disabled={!!actionLoading}
                             className="rounded-xl bg-[#9fdbda] px-4 py-2 text-sm font-semibold text-[#061b32] hover:opacity-80 disabled:opacity-40"
                           >
-                            {actionLoading === c.id + "APPROVED"
-                              ? "..."
-                              : "Approve"}
+                            {actionLoading === c.id + 'APPROVED' ? '...' : 'Approve'}
                           </button>
                           <button
-                            onClick={() => updateCommunity(c.id, "REJECTED")}
+                            onClick={() => updateCommunity(c.id, 'REJECTED')}
                             disabled={!!actionLoading}
                             className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-500 hover:bg-red-100 disabled:opacity-40"
                           >
-                            {actionLoading === c.id + "REJECTED"
-                              ? "..."
-                              : "Reject"}
+                            {actionLoading === c.id + 'REJECTED' ? '...' : 'Reject'}
                           </button>
                         </div>
                       </div>
@@ -346,9 +317,7 @@ export default function AdminPage() {
           {selected && (
             <div className="flex-1 rounded-2xl border border-[#e2e8f0] bg-white p-6 sticky top-24">
               <div className="flex items-start justify-between mb-4">
-                <h2 className="text-lg font-bold text-[#061b32]">
-                  {selected.title}
-                </h2>
+                <h2 className="text-lg font-bold text-[#061b32]">{selected.title}</h2>
                 <button
                   onClick={() => setSelected(null)}
                   className="text-[#061b32]/30 hover:text-[#061b32] text-xl leading-none"
@@ -374,33 +343,24 @@ export default function AdminPage() {
               {/* Key details */}
               <div className="grid grid-cols-2 gap-3 mb-4">
                 {[
-                  ["Rent", `₹${selected.rent.toLocaleString()}/mo`],
-                  ["Deposit", `₹${selected.deposit.toLocaleString()}`],
-                  ["Maintenance", `₹${selected.maintenance.toLocaleString()}`],
-                  ["Sharing", `${selected.sharing} person`],
-                  ["BHK", selected.bhk],
-                  ["Type", selected.propertyType],
-                  ["Gender", selected.genderPreference],
-                  ["Visiting Hrs", selected.visitingHrs || "—"],
+                  ['Rent', `₹${selected.rent.toLocaleString()}/mo`],
+                  ['Deposit', `₹${selected.deposit.toLocaleString()}`],
+                  ['Maintenance', `₹${selected.maintenance.toLocaleString()}`],
+                  ['Sharing', `${selected.sharing} person`],
+                  ['BHK', selected.bhk],
+                  ['Type', selected.propertyType],
+                  ['Gender', selected.genderPreference],
+                  ['Visiting Hrs', selected.visitingHrs || '—'],
                   [
-                    "Available From",
-                    selected.availableFrom
-                      ? formatDate(selected.availableFrom)
-                      : "—",
+                    'Available From',
+                    selected.availableFrom ? formatDate(selected.availableFrom) : '—',
                   ],
-                  ["Phone", selected.ownerPhone],
-                  ["Owner Email", ownerEmail || "Loading..."],
+                  ['Phone', selected.ownerPhone],
+                  ['Owner Email', ownerEmail || 'Loading...'],
                 ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-xl bg-[#f8fafa] px-3 py-2"
-                  >
-                    <p className="text-[10px] uppercase tracking-wide text-[#061b32]/40">
-                      {label}
-                    </p>
-                    <p className="text-sm font-medium text-[#061b32] mt-0.5">
-                      {value}
-                    </p>
+                  <div key={label} className="rounded-xl bg-[#f8fafa] px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-[#061b32]/40">{label}</p>
+                    <p className="text-sm font-medium text-[#061b32] mt-0.5">{value}</p>
                   </div>
                 ))}
               </div>
@@ -462,10 +422,7 @@ export default function AdminPage() {
                   </p>
                   <ul className="space-y-1">
                     {parseRules(selected.rules).map((r: string, i: number) => (
-                      <li
-                        key={i}
-                        className="text-sm text-[#061b32]/70 flex gap-2"
-                      >
+                      <li key={i} className="text-sm text-[#061b32]/70 flex gap-2">
                         <span className="text-[#9fdbda]">·</span>
                         {r}
                       </li>
@@ -497,22 +454,18 @@ export default function AdminPage() {
               {/* Actions */}
               <div className="flex gap-3">
                 <button
-                  onClick={() => verifyProperty(selected.id, "VERIFIED")}
+                  onClick={() => verifyProperty(selected.id, 'VERIFIED')}
                   disabled={!!actionLoading}
                   className="flex-1 rounded-xl bg-[#9fdbda] py-3 text-sm font-semibold text-[#061b32] hover:opacity-80 disabled:opacity-40 transition-opacity"
                 >
-                  {actionLoading === selected.id + "VERIFIED"
-                    ? "Approving..."
-                    : "✓ Approve"}
+                  {actionLoading === selected.id + 'VERIFIED' ? 'Approving...' : '✓ Approve'}
                 </button>
                 <button
-                  onClick={() => verifyProperty(selected.id, "REJECTED")}
+                  onClick={() => verifyProperty(selected.id, 'REJECTED')}
                   disabled={!!actionLoading}
                   className="flex-1 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-semibold text-red-500 hover:bg-red-100 disabled:opacity-40 transition-colors"
                 >
-                  {actionLoading === selected.id + "REJECTED"
-                    ? "Rejecting..."
-                    : "✕ Reject"}
+                  {actionLoading === selected.id + 'REJECTED' ? 'Rejecting...' : '✕ Reject'}
                 </button>
               </div>
             </div>

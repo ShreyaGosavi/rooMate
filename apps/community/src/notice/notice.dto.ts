@@ -1,4 +1,4 @@
-import { NoticeType } from "../prisma/generated";
+import { NoticeType } from '../prisma/generated';
 
 export class CreateNoticeDto {
   type: NoticeType;

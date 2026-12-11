@@ -67,7 +67,10 @@ export class EmailService {
       to: toEmail,
       from: { name: 'RooMate', email: 'gosavishreya08@gmail.com' },
       subject: `Your community "${communityName}" is now live!`,
-      html: communityApprovedTemplate(communityName, process.env.WEB_URL ?? 'http://localhost:3000'),
+      html: communityApprovedTemplate(
+        communityName,
+        process.env.WEB_URL ?? 'http://localhost:3000',
+      ),
     };
     await this.sendWithRetry(mail, 'community-approved');
   }
@@ -80,7 +83,10 @@ export class EmailService {
       to: toEmail,
       from: { name: 'RooMate', email: 'gosavishreya08@gmail.com' },
       subject: `Update on your community request: ${communityName}`,
-      html: communityRejectedTemplate(communityName, process.env.WEB_URL ?? 'http://localhost:3000'),
+      html: communityRejectedTemplate(
+        communityName,
+        process.env.WEB_URL ?? 'http://localhost:3000',
+      ),
     };
     await this.sendWithRetry(mail, 'community-rejected');
   }

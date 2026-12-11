@@ -1,24 +1,18 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
+'use client';
+import Navbar from '@/components/layout/navbar';
 
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
-import api from "@/lib/api";
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import api from '@/lib/api';
 
-const STEPS = [
-  "Basic Details",
-  "Location",
-  "Room Details",
-  "Amenities",
-  "Photo Time",
-];
+const STEPS = ['Basic Details', 'Location', 'Room Details', 'Amenities', 'Photo Time'];
 
 const PROPERTY_TYPES = [
   {
-    key: "APARTMENT",
-    label: "Apartment",
+    key: 'APARTMENT',
+    label: 'Apartment',
     icon: (
       <svg
         width="22"
@@ -36,8 +30,8 @@ const PROPERTY_TYPES = [
     ),
   },
   {
-    key: "PG_HOSTEL",
-    label: "PG / Hostel",
+    key: 'PG_HOSTEL',
+    label: 'PG / Hostel',
     icon: (
       <svg
         width="22"
@@ -55,8 +49,8 @@ const PROPERTY_TYPES = [
     ),
   },
   {
-    key: "OTHER",
-    label: "Other",
+    key: 'OTHER',
+    label: 'Other',
     icon: (
       <svg
         width="22"
@@ -76,40 +70,40 @@ const PROPERTY_TYPES = [
 ];
 
 const BHK_OPTIONS = [
-  { key: "ONE_RK", label: "1 RK" },
-  { key: "ONE_BHK", label: "1 BHK" },
-  { key: "TWO_BHK", label: "2 BHK" },
-  { key: "THREE_BHK", label: "3 BHK" },
-  { key: "FOUR_BHK", label: "4 BHK" },
+  { key: 'ONE_RK', label: '1 RK' },
+  { key: 'ONE_BHK', label: '1 BHK' },
+  { key: 'TWO_BHK', label: '2 BHK' },
+  { key: 'THREE_BHK', label: '3 BHK' },
+  { key: 'FOUR_BHK', label: '4 BHK' },
 ];
 
 const SHARING_OPTIONS = [
-  { key: 1, label: "Private Room", sub: "No sharing" },
-  { key: 2, label: "2 People", sub: "Shared room" },
-  { key: 3, label: "3 People", sub: "Shared room" },
-  { key: 4, label: "4 People", sub: "Shared room" },
+  { key: 1, label: 'Private Room', sub: 'No sharing' },
+  { key: 2, label: '2 People', sub: 'Shared room' },
+  { key: 3, label: '3 People', sub: 'Shared room' },
+  { key: 4, label: '4 People', sub: 'Shared room' },
 ];
 
 const AMENITIES = [
-  { key: "WIFI", label: "WiFi" },
-  { key: "AC", label: "AC" },
-  { key: "PARKING", label: "Parking" },
-  { key: "LAUNDRY", label: "Laundry" },
-  { key: "GYM", label: "Gym" },
-  { key: "POWER_BACKUP", label: "Power Backup" },
-  { key: "WATER_SUPPLY", label: "Water Supply" },
-  { key: "FURNISHED_BED", label: "Furnished Bed" },
-  { key: "ATTACHED_BATHROOM", label: "Attached Bathroom" },
-  { key: "SECURITY", label: "Security" },
-  { key: "CCTV", label: "CCTV" },
-  { key: "LIFT", label: "Lift" },
-  { key: "PURIFIER", label: "Water Purifier" },
+  { key: 'WIFI', label: 'WiFi' },
+  { key: 'AC', label: 'AC' },
+  { key: 'PARKING', label: 'Parking' },
+  { key: 'LAUNDRY', label: 'Laundry' },
+  { key: 'GYM', label: 'Gym' },
+  { key: 'POWER_BACKUP', label: 'Power Backup' },
+  { key: 'WATER_SUPPLY', label: 'Water Supply' },
+  { key: 'FURNISHED_BED', label: 'Furnished Bed' },
+  { key: 'ATTACHED_BATHROOM', label: 'Attached Bathroom' },
+  { key: 'SECURITY', label: 'Security' },
+  { key: 'CCTV', label: 'CCTV' },
+  { key: 'LIFT', label: 'Lift' },
+  { key: 'PURIFIER', label: 'Water Purifier' },
 ];
 
 const NAV_LINKS = [
   {
-    href: "/listings",
-    label: "Browse",
+    href: '/listings',
+    label: 'Browse',
     icon: (
       <svg
         width="18"
@@ -129,8 +123,8 @@ const NAV_LINKS = [
     ),
   },
   {
-    href: "/listings/my",
-    label: "My Properties",
+    href: '/listings/my',
+    label: 'My Properties',
     icon: (
       <svg
         width="18"
@@ -148,8 +142,8 @@ const NAV_LINKS = [
     ),
   },
   {
-    href: "/conversations",
-    label: "Messages",
+    href: '/conversations',
+    label: 'Messages',
     icon: (
       <svg
         width="18"
@@ -166,8 +160,8 @@ const NAV_LINKS = [
     ),
   },
   {
-    href: "/saved",
-    label: "Saved",
+    href: '/saved',
+    label: 'Saved',
     icon: (
       <svg
         width="18"
@@ -184,22 +178,48 @@ const NAV_LINKS = [
     ),
   },
   {
-    href: "/communities",
-    label: "Community",
+    href: '/communities',
+    label: 'Community',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
     ),
   },
   {
-    href: "/notifications",
-    label: "Notifications",
+    href: '/notifications',
+    label: 'Notifications',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
     ),
   },
   {
-    href: "/profile",
-    label: "Profile",
+    href: '/profile',
+    label: 'Profile',
     icon: (
       <svg
         width="18"
@@ -222,49 +242,49 @@ export default function CreateListingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
 
   // Step 1
-  const [title, setTitle] = useState("");
-  const [propertyType, setPropertyType] = useState("");
-  const [rent, setRent] = useState("");
-  const [deposit, setDeposit] = useState("");
+  const [title, setTitle] = useState('');
+  const [propertyType, setPropertyType] = useState('');
+  const [rent, setRent] = useState('');
+  const [deposit, setDeposit] = useState('');
 
   // Step 2
-  const [addressLine1, setAddressLine1] = useState("");
-  const [addressLine2, setAddressLine2] = useState("");
-  const [locality, setLocality] = useState("");
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
-  const [state, setState] = useState("");
-  const [country, setCountry] = useState("India");
-  const [postalCode, setPostalCode] = useState("");
+  const [addressLine1, setAddressLine1] = useState('');
+  const [addressLine2, setAddressLine2] = useState('');
+  const [locality, setLocality] = useState('');
+  const [city, setCity] = useState('');
+  const [district, setDistrict] = useState('');
+  const [state, setState] = useState('');
+  const [country, setCountry] = useState('India');
+  const [postalCode, setPostalCode] = useState('');
   const [latitude, setLatitude] = useState(18.5204);
   const [longitude, setLongitude] = useState(73.8567);
-  const [formattedAddress, setFormattedAddress] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [formattedAddress, setFormattedAddress] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Step 3
-  const [bhk, setBhk] = useState("");
+  const [bhk, setBhk] = useState('');
   const [sharing, setSharing] = useState<number>(1);
-  const [genderPreference, setGenderPreference] = useState("");
-  const [maintenance, setMaintenance] = useState("");
+  const [genderPreference, setGenderPreference] = useState('');
+  const [maintenance, setMaintenance] = useState('');
   const [suitableFitFor, setSuitableFitFor] = useState<string[]>([]);
-  const [nearbyInput, setNearbyInput] = useState("");
-  const [ownerPhone, setOwnerPhone] = useState("");
-  const [visitFrom, setVisitFrom] = useState("");
-  const [visitTo, setVisitTo] = useState("");
-  const [availableFrom, setAvailableFrom] = useState("");
+  const [nearbyInput, setNearbyInput] = useState('');
+  const [ownerPhone, setOwnerPhone] = useState('');
+  const [visitFrom, setVisitFrom] = useState('');
+  const [visitTo, setVisitTo] = useState('');
+  const [availableFrom, setAvailableFrom] = useState('');
 
   // Step 4
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [rules, setRules] = useState<string[]>([]);
-  const [ruleInput, setRuleInput] = useState("");
+  const [ruleInput, setRuleInput] = useState('');
 
   // Step 5
   const [photos, setPhotos] = useState<File[]>([]);
@@ -276,17 +296,16 @@ export default function CreateListingPage() {
     if (mapRef.current) return;
 
     const initMap = async () => {
-      const { setOptions, importLibrary } =
-        await import("@googlemaps/js-api-loader");
+      const { setOptions, importLibrary } = await import('@googlemaps/js-api-loader');
       setOptions({
         key: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
-        v: "weekly",
-        libraries: ["places"],
+        v: 'weekly',
+        libraries: ['places'],
       });
 
-      const { Map } = (await importLibrary("maps")) as google.maps.MapsLibrary;
+      const { Map } = (await importLibrary('maps')) as google.maps.MapsLibrary;
       const { AdvancedMarkerElement } = (await importLibrary(
-        "marker",
+        'marker',
       )) as google.maps.MarkerLibrary;
 
       if (!mapContainerRef.current) return;
@@ -297,27 +316,27 @@ export default function CreateListingPage() {
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: false,
-        mapId: "roomate-map",
+        mapId: 'roomate-map',
       });
 
-      const markerEl = document.createElement("div");
+      const markerEl = document.createElement('div');
       markerEl.innerHTML = `
         <svg width="32" height="42" viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg">
           <path d="M16 0C7.163 0 0 7.163 0 16c0 11 16 26 16 26s16-15 16-26c0-8.837-7.163-16-16-16z" fill="#e11d48" stroke="#061b32" stroke-width="1.5"/>
           <circle cx="16" cy="16" r="6" fill="white"/>
         </svg>
       `;
-      markerEl.style.cssText = "cursor:grab;";
+      markerEl.style.cssText = 'cursor:grab;';
 
       const marker = new AdvancedMarkerElement({
         position: { lat: latitude, lng: longitude },
         map,
         content: markerEl,
         gmpDraggable: true,
-        title: "Drag to set location",
+        title: 'Drag to set location',
       });
 
-      marker.addListener("dragend", () => {
+      marker.addListener('dragend', () => {
         const pos = marker.position as google.maps.LatLngLiteral;
         if (pos) {
           setLatitude(pos.lat as number);
@@ -326,7 +345,7 @@ export default function CreateListingPage() {
         }
       });
 
-      map.addListener("click", (e: any) => {
+      map.addListener('click', (e: any) => {
         marker.position = e.latLng;
         setLatitude(e.latLng.lat());
         setLongitude(e.latLng.lng());
@@ -353,23 +372,16 @@ export default function CreateListingPage() {
       const data = await res.json();
       if (data.results?.length > 0) {
         const result = data.results[0];
-        setFormattedAddress(result.formatted_address || "");
+        setFormattedAddress(result.formatted_address || '');
         const components = result.address_components || [];
         const get = (type: string) =>
-          components.find((c: any) => c.types.includes(type))?.long_name || "";
-        setLocality(
-          get("sublocality_level_1") ||
-            get("sublocality") ||
-            get("neighborhood"),
-        );
-        setCity(get("locality"));
-        setDistrict(
-          get("administrative_area_level_3") ||
-            get("administrative_area_level_2"),
-        );
-        setState(get("administrative_area_level_1"));
-        setPostalCode(get("postal_code"));
-        setCountry(get("country"));
+          components.find((c: any) => c.types.includes(type))?.long_name || '';
+        setLocality(get('sublocality_level_1') || get('sublocality') || get('neighborhood'));
+        setCity(get('locality'));
+        setDistrict(get('administrative_area_level_3') || get('administrative_area_level_2'));
+        setState(get('administrative_area_level_1'));
+        setPostalCode(get('postal_code'));
+        setCountry(get('country'));
       }
     } catch {}
   };
@@ -395,7 +407,7 @@ export default function CreateListingPage() {
     setLongitude(lng);
     setFormattedAddress(result.formatted_address);
     setSearchResults([]);
-    setSearchQuery(result.formatted_address.split(",")[0]);
+    setSearchQuery(result.formatted_address.split(',')[0]);
     if (mapRef.current && markerRef.current) {
       mapRef.current.setCenter({ lat, lng });
       mapRef.current.setZoom(16);
@@ -408,7 +420,7 @@ export default function CreateListingPage() {
     const val = nearbyInput.trim();
     if (val && !suitableFitFor.includes(val)) {
       setSuitableFitFor((p) => [...p, val]);
-      setNearbyInput("");
+      setNearbyInput('');
     }
   };
 
@@ -420,68 +432,64 @@ export default function CreateListingPage() {
     const val = ruleInput.trim();
     if (val) {
       setRules((p) => [...p, val]);
-      setRuleInput("");
+      setRuleInput('');
     }
   };
 
-  const removeRule = (i: number) =>
-    setRules((p) => p.filter((_, idx) => idx !== i));
+  const removeRule = (i: number) => setRules((p) => p.filter((_, idx) => idx !== i));
 
   const toggleAmenity = (key: string) =>
-    setSelectedAmenities((p) =>
-      p.includes(key) ? p.filter((a) => a !== key) : [...p, key],
-    );
+    setSelectedAmenities((p) => (p.includes(key) ? p.filter((a) => a !== key) : [...p, key]));
 
   const handleSubmit = async () => {
     setLoading(true);
-    setError("");
+    setError('');
     try {
       const fd = new FormData();
-      fd.append("title", title);
-      fd.append("propertyType", propertyType);
-      fd.append("bhk", bhk);
-      fd.append("rent", rent);
-      fd.append("deposit", deposit);
-      fd.append("maintenance", maintenance || "0");
-      fd.append("sharing", String(sharing));
-      fd.append("genderPreference", genderPreference);
-      suitableFitFor.forEach((s) => fd.append("suitableFitFor", s));
-      fd.append("addressLine1", addressLine1);
-      if (addressLine2) fd.append("addressLine2", addressLine2);
-      fd.append("locality", locality);
-      fd.append("city", city);
-      fd.append("district", district);
-      fd.append("state", state);
-      fd.append("country", country);
-      fd.append("postalCode", postalCode);
-      fd.append("latitude", String(latitude));
-      fd.append("longitude", String(longitude));
-      if (formattedAddress) fd.append("formattedAddress", formattedAddress);
-      fd.append("ownerPhone", ownerPhone);
-      if (visitFrom && visitTo)
-        fd.append("visitingHrs", `${visitFrom} - ${visitTo}`);
-      if (availableFrom) fd.append("availableFrom", availableFrom);
-      selectedAmenities.forEach((a) => fd.append("amenities", a));
-      if (rules.length) fd.append("rules", JSON.stringify({ rules }));
-      photos.forEach((p) => fd.append("photos", p));
-      if (proof) fd.append("ownershipProof", proof);
+      fd.append('title', title);
+      fd.append('propertyType', propertyType);
+      fd.append('bhk', bhk);
+      fd.append('rent', rent);
+      fd.append('deposit', deposit);
+      fd.append('maintenance', maintenance || '0');
+      fd.append('sharing', String(sharing));
+      fd.append('genderPreference', genderPreference);
+      suitableFitFor.forEach((s) => fd.append('suitableFitFor', s));
+      fd.append('addressLine1', addressLine1);
+      if (addressLine2) fd.append('addressLine2', addressLine2);
+      fd.append('locality', locality);
+      fd.append('city', city);
+      fd.append('district', district);
+      fd.append('state', state);
+      fd.append('country', country);
+      fd.append('postalCode', postalCode);
+      fd.append('latitude', String(latitude));
+      fd.append('longitude', String(longitude));
+      if (formattedAddress) fd.append('formattedAddress', formattedAddress);
+      fd.append('ownerPhone', ownerPhone);
+      if (visitFrom && visitTo) fd.append('visitingHrs', `${visitFrom} - ${visitTo}`);
+      if (availableFrom) fd.append('availableFrom', availableFrom);
+      selectedAmenities.forEach((a) => fd.append('amenities', a));
+      if (rules.length) fd.append('rules', JSON.stringify({ rules }));
+      photos.forEach((p) => fd.append('photos', p));
+      if (proof) fd.append('ownershipProof', proof);
 
-      await api.post("/api/listings", fd, {
-        headers: { "Content-Type": "multipart/form-data" },
+      await api.post('/api/listings', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
-      router.push("/listings/success");
+      router.push('/listings/success');
     } catch (e: any) {
-      setError(e?.response?.data?.message ?? "Failed to submit.");
+      setError(e?.response?.data?.message ?? 'Failed to submit.');
     } finally {
       setLoading(false);
     }
   };
 
   const inp =
-    "w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:border-[#9fdbda] focus:outline-none transition-colors";
-  const lbl = "mb-1.5 block text-sm font-medium text-[#061b32]";
+    'w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:border-[#9fdbda] focus:outline-none transition-colors';
+  const lbl = 'mb-1.5 block text-sm font-medium text-[#061b32]';
   const selBtn = (active: boolean) =>
-    `rounded-xl border py-3 text-sm font-medium transition-all ${active ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`;
+    `rounded-xl border py-3 text-sm font-medium transition-all ${active ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`;
 
   const preview = (
     <div className="rounded-2xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm">
@@ -511,9 +519,7 @@ export default function CreateListingPage() {
         )}
       </div>
       <div className="p-4 space-y-2">
-        <p className="font-bold text-[#061b32] text-sm">
-          {title || "Your Property Title"}
-        </p>
+        <p className="font-bold text-[#061b32] text-sm">{title || 'Your Property Title'}</p>
         {propertyType && (
           <span className="inline-block rounded-full bg-[#9fdbda]/20 px-2 py-0.5 text-xs font-medium text-[#061b32]">
             {PROPERTY_TYPES.find((t) => t.key === propertyType)?.label}
@@ -525,26 +531,20 @@ export default function CreateListingPage() {
           </p>
         )}
         {(city || locality) && (
-          <p className="text-xs text-[#061b32]/60">
-            {[locality, city].filter(Boolean).join(", ")}
-          </p>
+          <p className="text-xs text-[#061b32]/60">{[locality, city].filter(Boolean).join(', ')}</p>
         )}
         {suitableFitFor.length > 0 && (
-          <p className="text-xs text-[#9fdbda] font-medium">
-            Near {suitableFitFor.join(", ")}
-          </p>
+          <p className="text-xs text-[#9fdbda] font-medium">Near {suitableFitFor.join(', ')}</p>
         )}
         {bhk && genderPreference && (
           <p className="text-xs text-[#061b32]/50">
-            {bhk.replace("_", " ").replace("BHK", "BHK").replace("RK", "RK")} ·{" "}
-            {sharing > 1 ? `${sharing} sharing` : "Private"} ·{" "}
-            {genderPreference === "MALE" ? "Boys Only" : "Girls Only"}
+            {bhk.replace('_', ' ').replace('BHK', 'BHK').replace('RK', 'RK')} ·{' '}
+            {sharing > 1 ? `${sharing} sharing` : 'Private'} ·{' '}
+            {genderPreference === 'MALE' ? 'Boys Only' : 'Girls Only'}
           </p>
         )}
         <div className="rounded-xl bg-[#f0f7f7] p-3 mt-2">
-          <p className="text-xs text-[#061b32]/60">
-            Complete all 5 steps to publish your listing.
-          </p>
+          <p className="text-xs text-[#061b32]/60">Complete all 5 steps to publish your listing.</p>
         </div>
       </div>
     </div>
@@ -555,13 +555,7 @@ export default function CreateListingPage() {
       {/* Sidebar */}
       <aside className="hidden lg:flex w-56 flex-col border-r border-[#e2e8f0] bg-white px-4 py-6 fixed h-full">
         <Link href="/">
-          <Image
-            src="/logo.svg"
-            alt="RooMate"
-            width={110}
-            height={28}
-            priority
-          />
+          <Image src="/logo.svg" alt="RooMate" width={110} height={28} priority />
         </Link>
         <Link
           href="/listings/create"
@@ -592,15 +586,12 @@ export default function CreateListingPage() {
             </Link>
           ))}
         </nav>
-
       </aside>
 
       {/* Main */}
       <div className="flex-1 lg:ml-56">
         <div className="mx-auto max-w-5xl px-6 py-8">
-          <h1 className="text-2xl font-bold text-[#061b32]">
-            List Your Property
-          </h1>
+          <h1 className="text-2xl font-bold text-[#061b32]">List Your Property</h1>
           <p className="mt-1 text-sm text-[#061b32]/50 mb-6">
             Fill in the details below to list your property on RooMate.
           </p>
@@ -611,7 +602,7 @@ export default function CreateListingPage() {
               <div key={i} className="flex items-center flex-1">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${i < step ? "bg-[#9fdbda] text-[#061b32]" : i === step ? "bg-[#061b32] text-white shadow-md scale-110" : "bg-white text-[#061b32]/30 border border-[#e2e8f0]"}`}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${i < step ? 'bg-[#9fdbda] text-[#061b32]' : i === step ? 'bg-[#061b32] text-white shadow-md scale-110' : 'bg-white text-[#061b32]/30 border border-[#e2e8f0]'}`}
                   >
                     {i < step ? (
                       <svg
@@ -629,7 +620,7 @@ export default function CreateListingPage() {
                     )}
                   </div>
                   <span
-                    className={`mt-1 text-xs font-medium whitespace-nowrap ${i === step ? "text-[#9fdbda]" : i < step ? "text-[#061b32]/50" : "text-[#061b32]/20"}`}
+                    className={`mt-1 text-xs font-medium whitespace-nowrap ${i === step ? 'text-[#9fdbda]' : i < step ? 'text-[#061b32]/50' : 'text-[#061b32]/20'}`}
                   >
                     {s}
                   </span>
@@ -638,7 +629,7 @@ export default function CreateListingPage() {
                   <div className="flex-1 mx-2 mb-5">
                     <div className="h-[2px] w-full bg-[#e2e8f0] rounded-full overflow-hidden">
                       <div
-                        className={`h-full bg-[#9fdbda] transition-all duration-500 ${i < step ? "w-full" : "w-0"}`}
+                        className={`h-full bg-[#9fdbda] transition-all duration-500 ${i < step ? 'w-full' : 'w-0'}`}
                       />
                     </div>
                   </div>
@@ -653,17 +644,15 @@ export default function CreateListingPage() {
               <p className="text-xs font-semibold text-[#9fdbda] uppercase tracking-wider mb-1">
                 Step {step + 1} of {STEPS.length}
               </p>
-              <h2 className="text-xl font-bold text-[#061b32]">
-                {STEPS[step]}
-              </h2>
+              <h2 className="text-xl font-bold text-[#061b32]">{STEPS[step]}</h2>
               <p className="mt-1 text-sm text-[#061b32]/50 mb-6">
                 {
                   [
-                    "Basic information about your property.",
-                    "Pin your property location on the map.",
-                    "Room-specific details for better matches.",
-                    "Amenities and house rules.",
-                    "Upload photos and ownership proof.",
+                    'Basic information about your property.',
+                    'Pin your property location on the map.',
+                    'Room-specific details for better matches.',
+                    'Amenities and house rules.',
+                    'Upload photos and ownership proof.',
                   ][step]
                 }
               </p>
@@ -687,13 +676,11 @@ export default function CreateListingPage() {
                         <button
                           key={t.key}
                           onClick={() => setPropertyType(t.key)}
-                          className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-xs font-medium transition-all ${propertyType === t.key ? "bg-[#f0f7f7] border-[#9fdbda] text-[#061b32]" : "bg-white border-[#e2e8f0] text-[#061b32]/60 hover:border-[#9fdbda]"}`}
+                          className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-xs font-medium transition-all ${propertyType === t.key ? 'bg-[#f0f7f7] border-[#9fdbda] text-[#061b32]' : 'bg-white border-[#e2e8f0] text-[#061b32]/60 hover:border-[#9fdbda]'}`}
                         >
                           <span
                             className={
-                              propertyType === t.key
-                                ? "text-[#9fdbda]"
-                                : "text-[#061b32]/30"
+                              propertyType === t.key ? 'text-[#9fdbda]' : 'text-[#061b32]/30'
                             }
                           >
                             {t.icon}
@@ -747,8 +734,7 @@ export default function CreateListingPage() {
                       value={searchQuery}
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
-                        if (searchDebounceRef.current)
-                          clearTimeout(searchDebounceRef.current);
+                        if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
                         searchDebounceRef.current = setTimeout(
                           () => searchAddress(e.target.value),
                           400,
@@ -773,7 +759,7 @@ export default function CreateListingPage() {
                   </div>
                   <div>
                     <label className={lbl}>
-                      Pin Location{" "}
+                      Pin Location{' '}
                       <span className="font-normal text-[#061b32]/40">
                         (click on map or drag the marker)
                       </span>
@@ -781,11 +767,11 @@ export default function CreateListingPage() {
                     <div
                       ref={mapContainerRef}
                       style={{
-                        height: "280px",
-                        width: "100%",
-                        borderRadius: "12px",
-                        border: "1px solid #e2e8f0",
-                        overflow: "hidden",
+                        height: '280px',
+                        width: '100%',
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        overflow: 'hidden',
                       }}
                     />
                     <p className="mt-1 text-xs text-[#061b32]/30">
@@ -804,10 +790,8 @@ export default function CreateListingPage() {
                     </div>
                     <div className="col-span-2">
                       <label className={lbl}>
-                        Address Line 2{" "}
-                        <span className="font-normal text-[#061b32]/30">
-                          (optional)
-                        </span>
+                        Address Line 2{' '}
+                        <span className="font-normal text-[#061b32]/30">(optional)</span>
                       </label>
                       <input
                         value={addressLine2}
@@ -897,11 +881,11 @@ export default function CreateListingPage() {
                         <button
                           key={s.key}
                           onClick={() => setSharing(s.key)}
-                          className={`flex flex-col items-center rounded-xl border py-3 text-xs font-medium transition-all ${sharing === s.key ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+                          className={`flex flex-col items-center rounded-xl border py-3 text-xs font-medium transition-all ${sharing === s.key ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`}
                         >
                           <span className="font-semibold">{s.label}</span>
                           <span
-                            className={`text-xs mt-0.5 ${sharing === s.key ? "text-white/60" : "text-[#061b32]/40"}`}
+                            className={`text-xs mt-0.5 ${sharing === s.key ? 'text-white/60' : 'text-[#061b32]/40'}`}
                           >
                             {s.sub}
                           </span>
@@ -913,8 +897,8 @@ export default function CreateListingPage() {
                     <label className={lbl}>This place is for</label>
                     <div className="grid grid-cols-2 gap-3">
                       {[
-                        { key: "MALE", label: "Boys Only" },
-                        { key: "FEMALE", label: "Girls Only" },
+                        { key: 'MALE', label: 'Boys Only' },
+                        { key: 'FEMALE', label: 'Girls Only' },
                       ].map((g) => (
                         <button
                           key={g.key}
@@ -950,7 +934,7 @@ export default function CreateListingPage() {
                       <input
                         value={nearbyInput}
                         onChange={(e) => setNearbyInput(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && addNearbyPlace()}
+                        onKeyDown={(e) => e.key === 'Enter' && addNearbyPlace()}
                         placeholder="Type and press Enter or Add"
                         className={inp}
                       />
@@ -985,9 +969,7 @@ export default function CreateListingPage() {
                     <input
                       value={ownerPhone}
                       onChange={(e) =>
-                        setOwnerPhone(
-                          e.target.value.replace(/\D/g, "").slice(0, 10),
-                        )
+                        setOwnerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
                       }
                       placeholder="10-digit number"
                       className={inp}
@@ -1000,9 +982,7 @@ export default function CreateListingPage() {
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="mb-1 block text-xs text-[#061b32]/50">
-                          From
-                        </label>
+                        <label className="mb-1 block text-xs text-[#061b32]/50">From</label>
                         <input
                           type="time"
                           value={visitFrom}
@@ -1011,9 +991,7 @@ export default function CreateListingPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-[#061b32]/50">
-                          To
-                        </label>
+                        <label className="mb-1 block text-xs text-[#061b32]/50">To</label>
                         <input
                           type="time"
                           value={visitTo}
@@ -1025,9 +1003,7 @@ export default function CreateListingPage() {
                   </div>
                   <div>
                     <label className={lbl}>Available From</label>
-                    <p className="text-xs text-[#061b32]/40 mb-2">
-                      When can the tenant move in?
-                    </p>
+                    <p className="text-xs text-[#061b32]/40 mb-2">When can the tenant move in?</p>
                     <input
                       type="date"
                       value={availableFrom}
@@ -1051,7 +1027,7 @@ export default function CreateListingPage() {
                         <button
                           key={a.key}
                           onClick={() => toggleAmenity(a.key)}
-                          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition-all ${selectedAmenities.includes(a.key) ? "bg-[#f0f7f7] border-[#9fdbda] text-[#061b32]" : "bg-white text-[#061b32]/60 border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+                          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition-all ${selectedAmenities.includes(a.key) ? 'bg-[#f0f7f7] border-[#9fdbda] text-[#061b32]' : 'bg-white text-[#061b32]/60 border-[#e2e8f0] hover:border-[#9fdbda]'}`}
                         >
                           {a.label}
                           {selectedAmenities.includes(a.key) && (
@@ -1072,19 +1048,14 @@ export default function CreateListingPage() {
                   </div>
                   <div>
                     <label className={lbl}>
-                      House Rules{" "}
-                      <span className="font-normal text-[#061b32]/30">
-                        (optional)
-                      </span>
+                      House Rules <span className="font-normal text-[#061b32]/30">(optional)</span>
                     </label>
-                    <p className="text-xs text-[#061b32]/40 mb-2">
-                      Add rules one by one.
-                    </p>
+                    <p className="text-xs text-[#061b32]/40 mb-2">Add rules one by one.</p>
                     <div className="flex gap-2 mb-3">
                       <input
                         value={ruleInput}
                         onChange={(e) => setRuleInput(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && addRule()}
+                        onKeyDown={(e) => e.key === 'Enter' && addRule()}
                         placeholder="e.g. No smoking"
                         className={inp}
                       />
@@ -1103,9 +1074,7 @@ export default function CreateListingPage() {
                             className="flex items-center justify-between rounded-xl border border-[#e2e8f0] bg-[#f8fafa] px-4 py-2.5"
                           >
                             <span className="text-sm text-[#061b32]">
-                              <span className="text-[#9fdbda] font-semibold mr-2">
-                                {i + 1}.
-                              </span>
+                              <span className="text-[#9fdbda] font-semibold mr-2">{i + 1}.</span>
                               {r}
                             </span>
                             <button
@@ -1138,9 +1107,8 @@ export default function CreateListingPage() {
                   <div>
                     <label className={lbl}>Property Photos</label>
                     <p className="text-xs text-[#061b32]/50 mb-3">
-                      Upload clear photos of all rooms, kitchen, bathroom, and
-                      common areas. Listings with good photos get 3× more
-                      enquiries.
+                      Upload clear photos of all rooms, kitchen, bathroom, and common areas.
+                      Listings with good photos get 3× more enquiries.
                     </p>
                     <label
                       htmlFor="photo-upload"
@@ -1170,9 +1138,7 @@ export default function CreateListingPage() {
                         type="file"
                         multiple
                         accept="image/*"
-                        onChange={(e) =>
-                          setPhotos(Array.from(e.target.files || []))
-                        }
+                        onChange={(e) => setPhotos(Array.from(e.target.files || []))}
                         className="hidden"
                       />
                     </label>
@@ -1192,10 +1158,9 @@ export default function CreateListingPage() {
                   <div>
                     <label className={lbl}>Ownership Proof</label>
                     <p className="text-xs text-[#061b32]/50 mb-3">
-                      Upload proof that you own or are authorized to rent this
-                      property — electricity bill, property tax receipt, rent
-                      agreement, or ownership deed. This helps us verify your
-                      listing faster and builds trust with tenants.
+                      Upload proof that you own or are authorized to rent this property —
+                      electricity bill, property tax receipt, rent agreement, or ownership deed.
+                      This helps us verify your listing faster and builds trust with tenants.
                     </p>
                     <label
                       htmlFor="proof-upload"
@@ -1217,8 +1182,7 @@ export default function CreateListingPage() {
                         Click to upload ownership proof
                       </p>
                       <p className="mt-1 text-xs text-[#061b32]/40">
-                        PDF, PNG, or JPG · Electricity bill, tax receipt, deed
-                        etc.
+                        PDF, PNG, or JPG · Electricity bill, tax receipt, deed etc.
                       </p>
                       <input
                         id="proof-upload"
@@ -1252,7 +1216,7 @@ export default function CreateListingPage() {
                     onClick={() => setStep((s) => s + 1)}
                     className="flex items-center gap-2 rounded-xl bg-[#061b32] px-8 py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
                   >
-                    Save & Continue{" "}
+                    Save & Continue{' '}
                     <svg
                       width="14"
                       height="14"
@@ -1271,7 +1235,7 @@ export default function CreateListingPage() {
                     disabled={loading}
                     className="rounded-xl bg-[#9fdbda] px-8 py-3 text-sm font-semibold text-[#061b32] hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
-                    {loading ? "Publishing..." : "🚀 Publish Listing"}
+                    {loading ? 'Publishing...' : '🚀 Publish Listing'}
                   </button>
                 )}
               </div>
@@ -1301,9 +1265,7 @@ export default function CreateListingPage() {
               <p className="text-sm font-semibold text-[#061b32]">
                 Your information is safe with us.
               </p>
-              <p className="text-xs text-[#061b32]/50">
-                We don't share your details with anyone.
-              </p>
+              <p className="text-xs text-[#061b32]/50">We don't share your details with anyone.</p>
             </div>
           </div>
         </div>

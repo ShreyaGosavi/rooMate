@@ -1,46 +1,44 @@
-"use client";
+'use client';
 
-import { useState, useEffect, Suspense} from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import Navbar from "@/components/layout/navbar";
-import api from "@/lib/api";
-import { isLoggedIn, clearTokens } from "@/lib/auth";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import Navbar from '@/components/layout/navbar';
+import api from '@/lib/api';
+import { isLoggedIn, clearTokens } from '@/lib/auth';
+import { useSearchParams } from 'next/navigation';
 
 const BHK_LABELS: Record<string, string> = {
-  ONE_RK: "1 RK",
-  ONE_BHK: "1 BHK",
-  TWO_BHK: "2 BHK",
-  THREE_BHK: "3 BHK",
-  FOUR_BHK: "4 BHK",
+  ONE_RK: '1 RK',
+  ONE_BHK: '1 BHK',
+  TWO_BHK: '2 BHK',
+  THREE_BHK: '3 BHK',
+  FOUR_BHK: '4 BHK',
 };
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
-  APARTMENT: "Apartment",
-  PG_HOSTEL: "PG / Hostel",
-  OTHER: "Other",
+  APARTMENT: 'Apartment',
+  PG_HOSTEL: 'PG / Hostel',
+  OTHER: 'Other',
 };
 
-const TABS = ["Overview", "My Listings", "Saved", "Communities"];
+const TABS = ['Overview', 'My Listings', 'Saved', 'Communities'];
 
 function ProfileInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState(
-    searchParams.get("tab") || "Overview",
-  );
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'Overview');
   const [user, setUser] = useState<any>(null);
   const [myListings, setMyListings] = useState<any[]>([]);
   const [savedProperties, setSavedProperties] = useState<any[]>([]);
   const [communities, setCommunities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [togglingId, setTogglingId] = useState("");
-  const [deletingId, setDeletingId] = useState("");
+  const [togglingId, setTogglingId] = useState('');
+  const [deletingId, setDeletingId] = useState('');
 
   useEffect(() => {
     if (!isLoggedIn()) {
-      router.push("/login");
+      router.push('/login');
       return;
     }
     fetchAll();
@@ -48,25 +46,26 @@ function ProfileInner() {
 
   const fetchAll = async () => {
     try {
-      const [userRes, listingsRes, savedRes, commRes] =
-        await Promise.allSettled([
-          api.get("/api/auth/me"),
-          api.get("/api/listings/my"),
-          api.get("/api/listings/my/saved"),
-          api.get("/api/communities/my"),
-        ]);
-      if (userRes.status === "fulfilled") setUser(userRes.value.data);
-      if (listingsRes.status === "fulfilled")
-        setMyListings(listingsRes.value.data || []);
-      if (savedRes.status === "fulfilled") {
+      const [userRes, listingsRes, savedRes, commRes] = await Promise.allSettled([
+        api.get('/api/auth/me'),
+        api.get('/api/listings/my'),
+        api.get('/api/listings/my/saved'),
+        api.get('/api/communities/my'),
+      ]);
+      if (userRes.status === 'fulfilled') setUser(userRes.value.data);
+      if (listingsRes.status === 'fulfilled') setMyListings(listingsRes.value.data || []);
+      if (savedRes.status === 'fulfilled') {
         const raw = savedRes.value.data || [];
         setSavedProperties(raw.map((s: any) => s.Property || s));
       }
-      if (commRes.status === "fulfilled") {
+      if (commRes.status === 'fulfilled') {
         const commData = commRes.value.data || [];
         setCommunities(
           Array.isArray(commData)
-            ? commData.map((c: any) => ({ ...(c.community || c), memberCount: c.community?._count?.members ?? c._count?.members ?? 0 }))
+            ? commData.map((c: any) => ({
+                ...(c.community || c),
+                memberCount: c.community?._count?.members ?? c._count?.members ?? 0,
+              }))
             : [],
         );
       }
@@ -78,31 +77,29 @@ function ProfileInner() {
 
   const handleLogout = () => {
     clearTokens();
-    router.push("/");
+    router.push('/');
   };
 
   const toggleAvailability = async (id: string, current: boolean) => {
     setTogglingId(id);
     try {
       await api.patch(`/api/listings/${id}`, { isAvailable: !current });
-      setMyListings((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, isAvailable: !current } : p)),
-      );
+      setMyListings((prev) => prev.map((p) => (p.id === id ? { ...p, isAvailable: !current } : p)));
     } catch {
     } finally {
-      setTogglingId("");
+      setTogglingId('');
     }
   };
 
   const deleteProperty = async (id: string) => {
-    if (!confirm("Delete this listing?")) return;
+    if (!confirm('Delete this listing?')) return;
     setDeletingId(id);
     try {
       await api.delete(`/api/listings/${id}`);
       setMyListings((prev) => prev.filter((p) => p.id !== id));
     } catch {
     } finally {
-      setDeletingId("");
+      setDeletingId('');
     }
   };
 
@@ -113,38 +110,26 @@ function ProfileInner() {
     } catch {}
   };
 
-  const statusConfig: Record<
-    string,
-    { label: string; bg: string; text: string }
-  > = {
+  const statusConfig: Record<string, { label: string; bg: string; text: string }> = {
     VERIFIED: {
-      label: "Verified",
-      bg: "bg-[#9fdbda]/20",
-      text: "text-[#061b32]",
+      label: 'Verified',
+      bg: 'bg-[#9fdbda]/20',
+      text: 'text-[#061b32]',
     },
-    PENDING: { label: "Pending", bg: "bg-yellow-50", text: "text-yellow-700" },
-    REJECTED: { label: "Rejected", bg: "bg-red-50", text: "text-red-600" },
+    PENDING: { label: 'Pending', bg: 'bg-yellow-50', text: 'text-yellow-700' },
+    REJECTED: { label: 'Rejected', bg: 'bg-red-50', text: 'text-red-600' },
   };
 
-  const initials = user?.username?.slice(0, 2).toUpperCase() || user?.email?.slice(0, 2).toUpperCase() || 'U';
+  const initials =
+    user?.username?.slice(0, 2).toUpperCase() || user?.email?.slice(0, 2).toUpperCase() || 'U';
 
-  const PropertyCard = ({
-    p,
-    showToggle = false,
-  }: {
-    p: any;
-    showToggle?: boolean;
-  }) => {
+  const PropertyCard = ({ p, showToggle = false }: { p: any; showToggle?: boolean }) => {
     const status = statusConfig[p.verificationStatus] || statusConfig.PENDING;
     return (
       <div className="rounded-2xl border border-[#e2e8f0] bg-white overflow-hidden shadow-sm">
         <div className="relative h-44 bg-[#f0f7f7]">
           {p.images?.length > 0 ? (
-            <img
-              src={p.images[0]}
-              alt={p.title}
-              className="h-full w-full object-cover"
-            />
+            <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center text-[#061b32]/20">
               <svg
@@ -168,11 +153,9 @@ function ProfileInner() {
           </div>
         </div>
         <div className="p-3">
-          <h3 className="font-semibold text-[#061b32] text-sm truncate">
-            {p.title}
-          </h3>
+          <h3 className="font-semibold text-[#061b32] text-sm truncate">{p.title}</h3>
           <p className="text-xs text-[#061b32]/50 mt-0.5">
-            {p.locality ? `${p.locality}, ` : ""}
+            {p.locality ? `${p.locality}, ` : ''}
             {p.city}
           </p>
           <div className="mt-2 flex items-center justify-between">
@@ -190,16 +173,16 @@ function ProfileInner() {
                 <button
                   onClick={() => toggleAvailability(p.id, p.isAvailable)}
                   disabled={togglingId === p.id}
-                  className={`relative inline-flex h-4 w-8 items-center rounded-full transition-colors ${p.isAvailable ? "bg-[#9fdbda]" : "bg-[#e2e8f0]"}`}
+                  className={`relative inline-flex h-4 w-8 items-center rounded-full transition-colors ${p.isAvailable ? 'bg-[#9fdbda]' : 'bg-[#e2e8f0]'}`}
                 >
                   <span
-                    className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${p.isAvailable ? "translate-x-4" : "translate-x-1"}`}
+                    className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${p.isAvailable ? 'translate-x-4' : 'translate-x-1'}`}
                   />
                 </button>
                 <span
-                  className={`text-xs ${p.isAvailable ? "text-[#9fdbda]" : "text-[#061b32]/30"}`}
+                  className={`text-xs ${p.isAvailable ? 'text-[#9fdbda]' : 'text-[#061b32]/30'}`}
                 >
-                  {p.isAvailable ? "Available" : "Unavailable"}
+                  {p.isAvailable ? 'Available' : 'Unavailable'}
                 </span>
               </div>
               <div className="flex gap-1">
@@ -283,17 +266,15 @@ function ProfileInner() {
                   {initials}
                 </div>
                 <h2 className="font-bold text-[#061b32] text-lg">
-                  {user?.username || user?.email?.split("@")[0] || "User"}
+                  {user?.username || user?.email?.split('@')[0] || 'User'}
                 </h2>
-                <p className="text-xs text-[#061b32]/50 mt-0.5">
-                  {user?.email}
-                </p>
+                <p className="text-xs text-[#061b32]/50 mt-0.5">{user?.email}</p>
                 {user?.createdAt && (
                   <p className="text-xs text-[#061b32]/30 mt-1">
-                    Member since{" "}
-                    {new Date(user.createdAt).toLocaleDateString("en-IN", {
-                      month: "long",
-                      year: "numeric",
+                    Member since{' '}
+                    {new Date(user.createdAt).toLocaleDateString('en-IN', {
+                      month: 'long',
+                      year: 'numeric',
                     })}
                   </p>
                 )}
@@ -302,17 +283,12 @@ function ProfileInner() {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-2 mb-6">
                 {[
-                  { label: "Listings", value: myListings.length },
-                  { label: "Saved", value: savedProperties.length },
-                  { label: "Communities", value: communities.length },
+                  { label: 'Listings', value: myListings.length },
+                  { label: 'Saved', value: savedProperties.length },
+                  { label: 'Communities', value: communities.length },
                 ].map((s) => (
-                  <div
-                    key={s.label}
-                    className="rounded-xl bg-[#f8fafa] p-3 text-center"
-                  >
-                    <p className="text-lg font-bold text-[#061b32]">
-                      {s.value}
-                    </p>
+                  <div key={s.label} className="rounded-xl bg-[#f8fafa] p-3 text-center">
+                    <p className="text-lg font-bold text-[#061b32]">{s.value}</p>
                     <p className="text-xs text-[#061b32]/40">{s.label}</p>
                   </div>
                 ))}
@@ -365,9 +341,7 @@ function ProfileInner() {
                       Email verified
                     </span>
                   ) : (
-                    <span className="text-xs text-yellow-500">
-                      Email not verified
-                    </span>
+                    <span className="text-xs text-yellow-500">Email not verified</span>
                   )}
                 </div>
               </div>
@@ -421,20 +395,20 @@ function ProfileInner() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-3 text-sm font-medium border-b-2 transition-all -mb-px ${activeTab === tab ? "border-[#9fdbda] text-[#061b32]" : "border-transparent text-[#061b32]/40 hover:text-[#061b32]"}`}
+                className={`px-4 py-3 text-sm font-medium border-b-2 transition-all -mb-px ${activeTab === tab ? 'border-[#9fdbda] text-[#061b32]' : 'border-transparent text-[#061b32]/40 hover:text-[#061b32]'}`}
               >
                 {tab}
-                {tab === "My Listings" && myListings.length > 0 && (
+                {tab === 'My Listings' && myListings.length > 0 && (
                   <span className="ml-1.5 rounded-full bg-[#f0f7f7] px-1.5 py-0.5 text-xs">
                     {myListings.length}
                   </span>
                 )}
-                {tab === "Saved" && savedProperties.length > 0 && (
+                {tab === 'Saved' && savedProperties.length > 0 && (
                   <span className="ml-1.5 rounded-full bg-[#f0f7f7] px-1.5 py-0.5 text-xs">
                     {savedProperties.length}
                   </span>
                 )}
-                {tab === "Communities" && communities.length > 0 && (
+                {tab === 'Communities' && communities.length > 0 && (
                   <span className="ml-1.5 rounded-full bg-[#f0f7f7] px-1.5 py-0.5 text-xs">
                     {communities.length}
                   </span>
@@ -444,12 +418,12 @@ function ProfileInner() {
           </div>
 
           {/* Overview */}
-          {activeTab === "Overview" && (
+          {activeTab === 'Overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {[
                   {
-                    label: "Total Listings",
+                    label: 'Total Listings',
                     value: myListings.length,
                     icon: (
                       <svg
@@ -466,7 +440,7 @@ function ProfileInner() {
                     ),
                   },
                   {
-                    label: "Active Listings",
+                    label: 'Active Listings',
                     value: myListings.filter((p) => p.isAvailable).length,
                     icon: (
                       <svg
@@ -483,7 +457,7 @@ function ProfileInner() {
                     ),
                   },
                   {
-                    label: "Saved Properties",
+                    label: 'Saved Properties',
                     value: savedProperties.length,
                     icon: (
                       <svg
@@ -499,7 +473,7 @@ function ProfileInner() {
                     ),
                   },
                   {
-                    label: "Communities",
+                    label: 'Communities',
                     value: communities.length,
                     icon: (
                       <svg
@@ -518,14 +492,9 @@ function ProfileInner() {
                     ),
                   },
                 ].map((s) => (
-                  <div
-                    key={s.label}
-                    className="rounded-2xl border border-[#e2e8f0] bg-white p-5"
-                  >
+                  <div key={s.label} className="rounded-2xl border border-[#e2e8f0] bg-white p-5">
                     <div className="mb-3">{s.icon}</div>
-                    <p className="text-2xl font-bold text-[#061b32]">
-                      {s.value}
-                    </p>
+                    <p className="text-2xl font-bold text-[#061b32]">{s.value}</p>
                     <p className="text-xs text-[#061b32]/50 mt-1">{s.label}</p>
                   </div>
                 ))}
@@ -535,11 +504,9 @@ function ProfileInner() {
               {myListings.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold text-[#061b32]">
-                      Recent Listings
-                    </h3>
+                    <h3 className="font-semibold text-[#061b32]">Recent Listings</h3>
                     <button
-                      onClick={() => setActiveTab("My Listings")}
+                      onClick={() => setActiveTab('My Listings')}
                       className="text-xs font-medium text-[#9fdbda] hover:opacity-80"
                     >
                       View all →
@@ -567,9 +534,7 @@ function ProfileInner() {
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                     <polyline points="9 22 9 12 15 12 15 22" />
                   </svg>
-                  <p className="text-sm font-medium text-[#061b32]">
-                    No listings yet
-                  </p>
+                  <p className="text-sm font-medium text-[#061b32]">No listings yet</p>
                   <p className="text-xs text-[#061b32]/40 mt-1">
                     List your first property to get started
                   </p>
@@ -585,12 +550,11 @@ function ProfileInner() {
           )}
 
           {/* My Listings */}
-          {activeTab === "My Listings" && (
+          {activeTab === 'My Listings' && (
             <div>
               <div className="flex items-center justify-between mb-5">
                 <h3 className="font-semibold text-[#061b32]">
-                  {myListings.length}{" "}
-                  {myListings.length === 1 ? "listing" : "listings"}
+                  {myListings.length} {myListings.length === 1 ? 'listing' : 'listings'}
                 </h3>
                 <Link
                   href="/listings/create"
@@ -631,11 +595,11 @@ function ProfileInner() {
           )}
 
           {/* Saved */}
-          {activeTab === "Saved" && (
+          {activeTab === 'Saved' && (
             <div>
               <h3 className="font-semibold text-[#061b32] mb-5">
-                {savedProperties.length} saved{" "}
-                {savedProperties.length === 1 ? "property" : "properties"}
+                {savedProperties.length} saved{' '}
+                {savedProperties.length === 1 ? 'property' : 'properties'}
               </h3>
               {savedProperties.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#e2e8f0] p-10 text-center">
@@ -650,9 +614,7 @@ function ProfileInner() {
                   >
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
-                  <p className="text-sm text-[#061b32]/50">
-                    No saved properties yet
-                  </p>
+                  <p className="text-sm text-[#061b32]/50">No saved properties yet</p>
                   <Link
                     href="/listings"
                     className="mt-3 inline-block rounded-xl bg-[#061b32] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
@@ -671,12 +633,11 @@ function ProfileInner() {
           )}
 
           {/* Communities */}
-          {activeTab === "Communities" && (
+          {activeTab === 'Communities' && (
             <div>
               <div className="flex items-center justify-between mb-5">
                 <h3 className="font-semibold text-[#061b32]">
-                  {communities.length}{" "}
-                  {communities.length === 1 ? "community" : "communities"}
+                  {communities.length} {communities.length === 1 ? 'community' : 'communities'}
                 </h3>
                 <Link
                   href="/communities"
@@ -701,9 +662,7 @@ function ProfileInner() {
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
-                  <p className="text-sm text-[#061b32]/50">
-                    Not part of any community yet
-                  </p>
+                  <p className="text-sm text-[#061b32]/50">Not part of any community yet</p>
                   <Link
                     href="/communities"
                     className="mt-3 inline-block rounded-xl bg-[#061b32] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
@@ -723,9 +682,7 @@ function ProfileInner() {
                         {c.name?.slice(0, 2).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-semibold text-[#061b32] text-sm">
-                          {c.name}
-                        </p>
+                        <p className="font-semibold text-[#061b32] text-sm">{c.name}</p>
                         <p className="text-xs text-[#061b32]/50 mt-0.5 line-clamp-2">
                           {c.description}
                         </p>

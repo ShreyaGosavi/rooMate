@@ -1,4 +1,7 @@
-export function communityApprovedTemplate(communityName: string, webUrl: string): string {
+export function communityApprovedTemplate(
+  communityName: string,
+  webUrl: string,
+): string {
   return `
 <!DOCTYPE html>
 <html>

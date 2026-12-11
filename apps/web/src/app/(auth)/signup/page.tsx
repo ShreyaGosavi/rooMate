@@ -1,32 +1,32 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useRef, Suspense} from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import api from "@/lib/api";
+import { useState, useEffect, useRef, Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import api from '@/lib/api';
 
 type Step = 1 | 2;
 
 function SignupInner() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState<Step>(1);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [verified, setVerified] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [generalError, setGeneralError] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [gender, setGender] = useState<"MALE" | "FEMALE" | "">("");
+  const [generalError, setGeneralError] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [gender, setGender] = useState<'MALE' | 'FEMALE' | ''>('');
 
   useEffect(() => {
-    const emailParam = searchParams.get("email");
-    if (searchParams.get("step") === "2" && emailParam) {
+    const emailParam = searchParams.get('email');
+    if (searchParams.get('step') === '2' && emailParam) {
       setStep(2);
       setEmail(decodeURIComponent(emailParam));
       setSent(true);
@@ -60,14 +60,18 @@ function SignupInner() {
   const handleSendVerification = async () => {
     if (!email) return;
     setLoading(true);
-    setGeneralError("");
+    setGeneralError('');
     try {
-      await api.post("/api/auth/send-verification", { email });
+      await api.post('/api/auth/send-verification', { email });
       setSent(true);
       startPolling(email);
     } catch (e: any) {
       const msg = e?.response?.data?.message;
-      setGeneralError(Array.isArray(msg) ? msg[0] : (msg ?? "Failed to send verification email. Please try again."));
+      setGeneralError(
+        Array.isArray(msg)
+          ? msg[0]
+          : (msg ?? 'Failed to send verification email. Please try again.'),
+      );
     } finally {
       setLoading(false);
     }
@@ -76,24 +80,23 @@ function SignupInner() {
   const handleCompleteSignup = async () => {
     const errors: Record<string, string> = {};
     if (!username || username.length < 3)
-      errors.username = "Username must be at least 3 characters.";
+      errors.username = 'Username must be at least 3 characters.';
     if (!password || password.length < 8)
-      errors.password = "Password must be at least 8 characters.";
-    const phoneDigits = phone.replace(/\D/g, "");
-    if (phoneDigits.length < 10)
-      errors.phone = "Enter a valid 10-digit phone number.";
-    if (!gender) errors.gender = "Please select your gender.";
+      errors.password = 'Password must be at least 8 characters.';
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10) errors.phone = 'Enter a valid 10-digit phone number.';
+    if (!gender) errors.gender = 'Please select your gender.';
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       return;
     }
 
     setFieldErrors({});
-    setGeneralError("");
+    setGeneralError('');
     setLoading(true);
 
     try {
-      await api.post("/api/auth/signup", {
+      await api.post('/api/auth/signup', {
         email,
         username,
         password,
@@ -102,11 +105,11 @@ function SignupInner() {
       });
     } catch (e: any) {
       const msg = e?.response?.data?.message;
-      const errText = Array.isArray(msg) ? msg[0] : (msg ?? "Signup failed. Please try again.");
-      if (errText.toLowerCase().includes("username") || errText.toLowerCase().includes("taken")) {
-        setFieldErrors(p => ({ ...p, username: "This username is already taken." }));
-      } else if (errText.toLowerCase().includes("email")) {
-        setGeneralError("This email is already registered. Please log in.");
+      const errText = Array.isArray(msg) ? msg[0] : (msg ?? 'Signup failed. Please try again.');
+      if (errText.toLowerCase().includes('username') || errText.toLowerCase().includes('taken')) {
+        setFieldErrors((p) => ({ ...p, username: 'This username is already taken.' }));
+      } else if (errText.toLowerCase().includes('email')) {
+        setGeneralError('This email is already registered. Please log in.');
       } else {
         setGeneralError(errText);
       }
@@ -115,35 +118,29 @@ function SignupInner() {
     }
 
     try {
-      const loginRes = await api.post("/api/auth/login", { email, password });
+      const loginRes = await api.post('/api/auth/login', { email, password });
       const { accessToken, refreshToken } = loginRes.data;
-      localStorage.setItem("accessToken", accessToken);
-      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+      localStorage.setItem('accessToken', accessToken);
+      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
     } catch {
       // auto-login failed silently, user will be redirected
     } finally {
       setLoading(false);
     }
-    window.location.href = "/";
+    window.location.href = '/';
   };
 
   const inputBase =
-    "w-full rounded-xl border bg-white pl-11 pr-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:outline-none transition-colors";
-  const inputNormal = "border-[#e2e8f0] focus:border-[#9fdbda]";
-  const inputError = "border-red-300 focus:border-red-400";
+    'w-full rounded-xl border bg-white pl-11 pr-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:outline-none transition-colors';
+  const inputNormal = 'border-[#e2e8f0] focus:border-[#9fdbda]';
+  const inputError = 'border-red-300 focus:border-red-400';
 
   return (
     <div className="flex min-h-screen bg-white">
       {/* Left panel */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 relative overflow-hidden min-h-screen bg-white">
         <Link href="/">
-          <Image
-            src="/logo.svg"
-            alt="RooMate"
-            width={130}
-            height={34}
-            priority
-          />
+          <Image src="/logo.svg" alt="RooMate" width={130} height={34} priority />
         </Link>
         <div className="mt-10">
           <h2 className="text-4xl font-bold text-[#061b32] leading-snug">
@@ -154,13 +151,7 @@ function SignupInner() {
           </p>
         </div>
         <div className="flex-1 flex items-end pb-8">
-          <Image
-            src="/signup.svg"
-            alt="Roommates"
-            width={530}
-            height={410}
-            className="w-full"
-          />
+          <Image src="/signup.svg" alt="Roommates" width={530} height={410} className="w-full" />
         </div>
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#9fdbda]/30">
@@ -187,18 +178,18 @@ function SignupInner() {
           {/* Stepper */}
           <div className="mb-10 flex items-center gap-0">
             {[
-              { n: 1, label: "Verify Email" },
-              { n: 2, label: "Your Details" },
+              { n: 1, label: 'Verify Email' },
+              { n: 2, label: 'Your Details' },
             ].map((s, i) => (
               <div key={s.n} className="flex items-center flex-1">
                 <div className="flex flex-col items-center">
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${
                       step === s.n
-                        ? "bg-[#061b32] text-white shadow-md scale-110"
+                        ? 'bg-[#061b32] text-white shadow-md scale-110'
                         : step > s.n
-                          ? "bg-[#9fdbda] text-[#061b32]"
-                          : "bg-[#f0f7f7] text-[#061b32]/30 border border-[#e2e8f0]"
+                          ? 'bg-[#9fdbda] text-[#061b32]'
+                          : 'bg-[#f0f7f7] text-[#061b32]/30 border border-[#e2e8f0]'
                     }`}
                   >
                     {step > s.n ? (
@@ -217,7 +208,7 @@ function SignupInner() {
                     )}
                   </div>
                   <span
-                    className={`mt-1.5 text-xs font-medium ${step === s.n ? "text-[#061b32]" : "text-[#061b32]/30"}`}
+                    className={`mt-1.5 text-xs font-medium ${step === s.n ? 'text-[#061b32]' : 'text-[#061b32]/30'}`}
                   >
                     {s.label}
                   </span>
@@ -226,7 +217,7 @@ function SignupInner() {
                   <div className="flex-1 mx-3 mb-4">
                     <div className="h-[2px] w-full bg-[#e2e8f0] rounded-full overflow-hidden">
                       <div
-                        className={`h-full bg-[#9fdbda] transition-all duration-500 ${step === 2 ? "w-full" : "w-0"}`}
+                        className={`h-full bg-[#9fdbda] transition-all duration-500 ${step === 2 ? 'w-full' : 'w-0'}`}
                       />
                     </div>
                   </div>
@@ -237,12 +228,10 @@ function SignupInner() {
 
           {step === 1 ? (
             <>
-              <h1 className="text-2xl font-bold text-[#061b32]">
-                Create your account
-              </h1>
+              <h1 className="text-2xl font-bold text-[#061b32]">Create your account</h1>
               <p className="mt-1 text-sm text-[#061b32]/50">
                 {sent
-                  ? "Check your inbox and click the verification link."
+                  ? 'Check your inbox and click the verification link.'
                   : "Let's start by verifying your email address."}
               </p>
               <div className="mt-8 space-y-4">
@@ -276,21 +265,19 @@ function SignupInner() {
                     />
                   </div>
                 </div>
-                {generalError && (
-                  <p className="text-xs text-red-500">{generalError}</p>
-                )}
+                {generalError && <p className="text-xs text-red-500">{generalError}</p>}
                 {!sent ? (
                   <button
                     onClick={handleSendVerification}
                     disabled={loading || !email}
                     className="w-full rounded-xl bg-[#061b32] py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
-                    {loading ? "Sending..." : "Send Verification Email"}
+                    {loading ? 'Sending...' : 'Send Verification Email'}
                   </button>
                 ) : (
                   <>
                     <div
-                      className={`rounded-xl border p-4 text-sm ${verified ? "border-[#9fdbda] bg-[#9fdbda]/10" : "border-[#e2e8f0] bg-[#f8fafa]"}`}
+                      className={`rounded-xl border p-4 text-sm ${verified ? 'border-[#9fdbda] bg-[#9fdbda]/10' : 'border-[#e2e8f0] bg-[#f8fafa]'}`}
                     >
                       {verified ? (
                         <span className="flex items-center gap-2 font-medium text-green-700">
@@ -337,18 +324,14 @@ function SignupInner() {
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-bold text-[#061b32]">
-                Tell us about yourself
-              </h1>
+              <h1 className="text-2xl font-bold text-[#061b32]">Tell us about yourself</h1>
               <p className="mt-1 text-sm text-[#061b32]/50">
                 Just a few more details and you're all set.
               </p>
               <div className="mt-8 space-y-4">
                 {/* Email - disabled */}
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#061b32]">
-                    Email
-                  </label>
+                  <label className="mb-1.5 block text-sm font-medium text-[#061b32]">Email</label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#061b32]/20">
                       <svg
@@ -400,16 +383,14 @@ function SignupInner() {
                       value={username}
                       onChange={(e) => {
                         setUsername(e.target.value);
-                        setFieldErrors((p) => ({ ...p, username: "" }));
+                        setFieldErrors((p) => ({ ...p, username: '' }));
                       }}
                       placeholder="shreya_g"
                       className={`${inputBase} ${fieldErrors.username ? inputError : inputNormal}`}
                     />
                   </div>
                   {fieldErrors.username && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {fieldErrors.username}
-                    </p>
+                    <p className="mt-1 text-xs text-red-500">{fieldErrors.username}</p>
                   )}
                 </div>
 
@@ -430,23 +411,16 @@ function SignupInner() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       >
-                        <rect
-                          x="3"
-                          y="11"
-                          width="18"
-                          height="11"
-                          rx="2"
-                          ry="2"
-                        />
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                       </svg>
                     </span>
                     <input
-                      type={showPassword ? "text" : "password"}
+                      type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
-                        setFieldErrors((p) => ({ ...p, password: "" }));
+                        setFieldErrors((p) => ({ ...p, password: '' }));
                       }}
                       placeholder="Min. 8 characters"
                       className={`${inputBase} pr-12 ${fieldErrors.password ? inputError : inputNormal}`}
@@ -484,9 +458,7 @@ function SignupInner() {
                     </button>
                   </div>
                   {fieldErrors.password && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {fieldErrors.password}
-                    </p>
+                    <p className="mt-1 text-xs text-red-500">{fieldErrors.password}</p>
                   )}
                 </div>
 
@@ -514,33 +486,27 @@ function SignupInner() {
                       type="tel"
                       value={phone}
                       onChange={(e) => {
-                        setPhone(
-                          e.target.value.replace(/\D/g, "").slice(0, 10),
-                        );
-                        setFieldErrors((p) => ({ ...p, phone: "" }));
+                        setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                        setFieldErrors((p) => ({ ...p, phone: '' }));
                       }}
                       placeholder="10-digit mobile number"
                       className={`${inputBase} ${fieldErrors.phone ? inputError : inputNormal}`}
                     />
                   </div>
                   {fieldErrors.phone && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {fieldErrors.phone}
-                    </p>
+                    <p className="mt-1 text-xs text-red-500">{fieldErrors.phone}</p>
                   )}
                 </div>
 
                 {/* Gender */}
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#061b32]">
-                    I am
-                  </label>
+                  <label className="mb-1.5 block text-sm font-medium text-[#061b32]">I am</label>
                   <div className="grid grid-cols-2 gap-3">
                     {(
                       [
                         {
-                          value: "MALE",
-                          label: "Male",
+                          value: 'MALE',
+                          label: 'Male',
                           icon: (
                             <svg
                               width="18"
@@ -558,8 +524,8 @@ function SignupInner() {
                           ),
                         },
                         {
-                          value: "FEMALE",
-                          label: "Female",
+                          value: 'FEMALE',
+                          label: 'Female',
                           icon: (
                             <svg
                               width="18"
@@ -583,12 +549,12 @@ function SignupInner() {
                         key={g.value}
                         onClick={() => {
                           setGender(g.value);
-                          setFieldErrors((p) => ({ ...p, gender: "" }));
+                          setFieldErrors((p) => ({ ...p, gender: '' }));
                         }}
                         className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium transition-all border ${
                           gender === g.value
-                            ? "bg-[#061b32] text-white border-[#061b32] shadow-md"
-                            : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"
+                            ? 'bg-[#061b32] text-white border-[#061b32] shadow-md'
+                            : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'
                         }`}
                       >
                         {g.icon}
@@ -597,28 +563,24 @@ function SignupInner() {
                     ))}
                   </div>
                   {fieldErrors.gender && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {fieldErrors.gender}
-                    </p>
+                    <p className="mt-1 text-xs text-red-500">{fieldErrors.gender}</p>
                   )}
                 </div>
 
-                {generalError && (
-                  <p className="text-xs text-red-500">{generalError}</p>
-                )}
+                {generalError && <p className="text-xs text-red-500">{generalError}</p>}
                 <button
                   onClick={handleCompleteSignup}
                   disabled={loading}
                   className="w-full rounded-xl bg-[#061b32] py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
                 >
-                  {loading ? "Creating account..." : "Create Account"}
+                  {loading ? 'Creating account...' : 'Create Account'}
                 </button>
               </div>
             </>
           )}
 
           <p className="mt-8 text-center text-sm text-[#061b32]/50">
-            Already have an account?{" "}
+            Already have an account?{' '}
             <Link
               href="/login"
               className="font-medium text-[#9fdbda] hover:opacity-80 transition-opacity"

@@ -1,246 +1,78 @@
 name: CI
+
 on:
   pull_request:
-    branches:
-      - dev
-      - main
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test-email:
-    name: Lint and Test — Email Service
+  format:
+    name: Format check
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Email service dependencies
-        run: npm install
-        working-directory: apps/email
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Lint Email service
-        run: npm run lint
-        working-directory: apps/email
-      - name: Test Email service
-        run: npm test
-        working-directory: apps/email
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
 
-  test-auth:
-    name: Lint and Test — Auth Service
+  services:
+    name: Lint and test — ${{ matrix.service }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth, listing, community, email, notification, gateway, admin, chat]
+        include:
+          - service: auth
+            prisma: true
+          - service: listing
+            prisma: true
+          - service: community
+            prisma: true
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
       - name: Install root dependencies
+        run: npm ci
+      - name: Install service dependencies
         run: npm install
-      - name: Install Auth service dependencies
-        run: npm install
-        working-directory: apps/auth
+        working-directory: apps/${{ matrix.service }}
       - name: Build shared-types
         run: npm run build
         working-directory: packages/shared-types
       - name: Generate Prisma client
+        if: ${{ matrix.prisma }}
         run: npx prisma generate
-        working-directory: apps/auth
+        working-directory: apps/${{ matrix.service }}
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/auth_db
-      - name: Lint Auth service
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/${{ matrix.service }}_db
+      - name: Lint
         run: npm run lint
-        working-directory: apps/auth
-      - name: Test Auth service
+        working-directory: apps/${{ matrix.service }}
+      - name: Test
         run: npm test
-        working-directory: apps/auth
+        working-directory: apps/${{ matrix.service }}
 
-  test-notification:
-    name: Lint and Test — Notification Service
+  web:
+    name: Lint — web
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Notification service dependencies
-        run: npm install
-        working-directory: apps/notification
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Lint Notification service
-        run: npm run lint
-        working-directory: apps/notification
-      - name: Test Notification service
-        run: npm test
-        working-directory: apps/notification
-
-  test-gateway:
-    name: Lint and Test — Gateway Service
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Gateway service dependencies
-        run: npm install
-        working-directory: apps/gateway
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Lint Gateway service
-        run: npm run lint
-        working-directory: apps/gateway
-      - name: Test Gateway service
-        run: npm test
-        working-directory: apps/gateway
-
-  test-listing:
-    name: Lint and Test — Listing Service
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Listing service dependencies
-        run: npm install
-        working-directory: apps/listing
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Generate Prisma client
-        run: npx prisma generate
-        working-directory: apps/listing
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/listing_db
-      - name: Lint Listing service
-        run: npm run lint
-        working-directory: apps/listing
-      - name: Test Listing service
-        run: npm test
-        working-directory: apps/listing
-  test-community:
-    name: Lint and Test — Community Service
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Community service dependencies
-        run: npm install
-        working-directory: apps/community
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Generate Prisma client
-        run: npx prisma generate
-        working-directory: apps/community
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/community_db
-      - name: Lint Community service
-        run: npm run lint
-        working-directory: apps/community
-      - name: Test Community service
-        run: npm test
-        working-directory: apps/community
-  test-admin:
-    name: Lint and Test — Admin BFF
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Admin service dependencies
-        run: npm install
-        working-directory: apps/admin
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Lint Admin service
-        run: npm run lint
-        working-directory: apps/admin
-      - name: Test Admin service
-        run: npm test
-        working-directory: apps/admin
-  test-chat:
-    name: Lint and Test — Chat Service
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Chat service dependencies
-        run: npm install
-        working-directory: apps/chat
-      - name: Build shared-types
-        run: npm run build
-        working-directory: packages/shared-types
-      - name: Lint Chat service
-        run: npm run lint
-        working-directory: apps/chat
-      - name: Test Chat service
-        run: npm test
-        working-directory: apps/chat
-
-  lint-web:
-    name: Lint — Web
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - name: Install root dependencies
-        run: npm install
-      - name: Install Web dependencies
-        run: npm install
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install
         working-directory: apps/web
-      - name: Lint Web
-        run: npm run lint
+      - run: npm run lint
         working-directory: apps/web

@@ -1,55 +1,49 @@
-"use client";
+'use client';
 
-import { useState, Suspense } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import api from "@/lib/api";
-import { setTokens } from "@/lib/auth";
+import { useState, Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import api from '@/lib/api';
+import { setTokens } from '@/lib/auth';
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const registered = searchParams.get("registered");
+  const registered = searchParams.get('registered');
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      setError('Please fill in all fields.');
       return;
     }
     setLoading(true);
-    setError("");
+    setError('');
     try {
-      const res = await api.post("/api/auth/login", { email, password });
+      const res = await api.post('/api/auth/login', { email, password });
       setTokens(res.data.accessToken, res.data.refreshToken);
-      window.location.href = "/";
+      window.location.href = '/';
     } catch (e: any) {
-      setError(e?.response?.data?.message ?? "Invalid email or password.");
+      setError(e?.response?.data?.message ?? 'Invalid email or password.');
     } finally {
       setLoading(false);
     }
   };
 
   const inputBase =
-    "w-full rounded-xl border bg-white pl-11 pr-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:outline-none transition-colors border-[#e2e8f0] focus:border-[#9fdbda]";
+    'w-full rounded-xl border bg-white pl-11 pr-4 py-3 text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:outline-none transition-colors border-[#e2e8f0] focus:border-[#9fdbda]';
 
   return (
     <div className="flex min-h-screen bg-white">
       {/* Left panel */}
       <div className="hidden lg:flex lg:w-1/2 flex-col p-12 relative overflow-hidden min-h-screen bg-white">
         <Link href="/">
-          <Image
-            src="/logo.svg"
-            alt="RooMate"
-            width={130}
-            height={34}
-            priority
-          />
+          <Image src="/logo.svg" alt="RooMate" width={130} height={34} priority />
         </Link>
         <div className="mt-10">
           <h2 className="text-4xl font-bold text-[#061b32] leading-snug">
@@ -60,13 +54,7 @@ function LoginForm() {
           </p>
         </div>
         <div className="flex-1 flex items-end pb-8">
-          <Image
-            src="/login.svg"
-            alt="Login"
-            width={520}
-            height={400}
-            className="w-full"
-          />
+          <Image src="/login.svg" alt="Login" width={520} height={400} className="w-full" />
         </div>
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#9fdbda]/30">
@@ -96,12 +84,8 @@ function LoginForm() {
             </div>
           )}
 
-          <h1 className="text-2xl font-bold text-[#061b32]">
-            Let's get you back in.
-          </h1>
-          <p className="mt-1 text-sm text-[#061b32]/50">
-            Sign in to pick up where you left off.
-          </p>
+          <h1 className="text-2xl font-bold text-[#061b32]">Let's get you back in.</h1>
+          <p className="mt-1 text-sm text-[#061b32]/50">Sign in to pick up where you left off.</p>
 
           <div className="mt-8 space-y-4">
             <div>
@@ -137,7 +121,9 @@ function LoginForm() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-sm font-medium text-[#061b32]">Password</label>
-                <Link href="/forgot-password" className="text-xs text-[#9fdbda] hover:opacity-80">Forgot password?</Link>
+                <Link href="/forgot-password" className="text-xs text-[#9fdbda] hover:opacity-80">
+                  Forgot password?
+                </Link>
               </div>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#061b32]/30">
@@ -156,11 +142,11 @@ function LoginForm() {
                   </svg>
                 </span>
                 <input
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Your password"
-                  onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                   className={`${inputBase} pr-12`}
                 />
                 <button
@@ -204,12 +190,12 @@ function LoginForm() {
               disabled={loading}
               className="w-full rounded-xl bg-[#061b32] py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {loading ? "Logging in..." : "Log In"}
+              {loading ? 'Logging in...' : 'Log In'}
             </button>
           </div>
 
           <p className="mt-8 text-center text-sm text-[#061b32]/50">
-            Don't have an account?{" "}
+            Don't have an account?{' '}
             <Link
               href="/signup"
               className="font-medium text-[#9fdbda] hover:opacity-80 transition-opacity"

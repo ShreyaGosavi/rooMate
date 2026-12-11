@@ -1,11 +1,11 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { PrismaModule } from "./prisma/prisma.module";
-import { KafkaModule } from "./kafka/kafka.module";
-import { CommunityModule } from "./community/community.module";
-import { NoticeModule } from "./notice/notice.module";
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './prisma/prisma.module';
+import { KafkaModule } from './kafka/kafka.module';
+import { CommunityModule } from './community/community.module';
+import { NoticeModule } from './notice/notice.module';
 
-import { HealthController } from "./health.controller";
+import { HealthController } from './health.controller';
 
 @Module({
   controllers: [HealthController],

@@ -1,4 +1,7 @@
-export function communityRejectedTemplate(communityName: string, webUrl: string): string {
+export function communityRejectedTemplate(
+  communityName: string,
+  webUrl: string,
+): string {
   return `
 <!DOCTYPE html>
 <html>

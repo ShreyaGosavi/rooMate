@@ -1,12 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Conversation, ConversationDocument } from "./conversation.schema";
-import { Message, MessageDocument } from "../message/message.schema";
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Conversation, ConversationDocument } from './conversation.schema';
+import { Message, MessageDocument } from '../message/message.schema';
 
 @Injectable()
 export class ConversationService {
@@ -17,10 +13,7 @@ export class ConversationService {
     private readonly messageModel: Model<MessageDocument>,
   ) {}
 
-  async getOrCreate(
-    userId: string,
-    otherUserId: string,
-  ): Promise<ConversationDocument> {
+  async getOrCreate(userId: string, otherUserId: string): Promise<ConversationDocument> {
     const p1 = userId < otherUserId ? userId : otherUserId;
     const p2 = userId < otherUserId ? otherUserId : userId;
     const existing = await this.conversationModel.findOne({
@@ -44,7 +37,7 @@ export class ConversationService {
   async getUnreadCount(userId: string): Promise<number> {
     const convs = await this.conversationModel
       .find({ $or: [{ participant1Id: userId }, { participant2Id: userId }] })
-      .select("_id")
+      .select('_id')
       .exec();
     const convIds = convs.map((c) => c._id);
     return this.messageModel.countDocuments({
@@ -54,16 +47,12 @@ export class ConversationService {
     });
   }
 
-  async deleteConversation(
-    conversationId: string,
-    userId: string,
-  ): Promise<{ deleted: boolean }> {
+  async deleteConversation(conversationId: string, userId: string): Promise<{ deleted: boolean }> {
     const conversation = await this.conversationModel.findById(conversationId);
-    if (!conversation) throw new NotFoundException("Conversation not found.");
+    if (!conversation) throw new NotFoundException('Conversation not found.');
     const isParticipant =
-      conversation.participant1Id === userId ||
-      conversation.participant2Id === userId;
-    if (!isParticipant) throw new ForbiddenException("Not your conversation.");
+      conversation.participant1Id === userId || conversation.participant2Id === userId;
+    if (!isParticipant) throw new ForbiddenException('Not your conversation.');
     await this.messageModel.deleteMany({ conversationId });
     await this.conversationModel.findByIdAndDelete(conversationId);
     return { deleted: true };

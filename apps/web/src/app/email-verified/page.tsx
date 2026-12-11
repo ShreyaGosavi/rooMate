@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useSearchParams } from "next/navigation";
-import { useEffect, Suspense} from "react";
+import { useSearchParams } from 'next/navigation';
+import { useEffect, Suspense } from 'react';
 
 function EmailVerifiedInner() {
   const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "";
+  const email = searchParams.get('email') ?? '';
 
   useEffect(() => {
     // Auto-close after 3 seconds if opened in a new tab
@@ -32,8 +32,8 @@ function EmailVerifiedInner() {
         </div>
         <h1 className="text-2xl font-bold text-[#061b32]">Email Verified!</h1>
         <p className="mt-3 text-sm text-[#061b32]/60">
-          Your email <span className="font-medium text-[#061b32]">{email}</span>{" "}
-          has been verified successfully.
+          Your email <span className="font-medium text-[#061b32]">{email}</span> has been verified
+          successfully.
         </p>
         <p className="mt-4 text-sm text-[#9fdbda] font-medium">
           You can close this tab and continue signing up.

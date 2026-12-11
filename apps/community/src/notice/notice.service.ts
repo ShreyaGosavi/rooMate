@@ -1,12 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { CreateNoticeDto } from "./notice.dto";
-import { NoticeType } from "../prisma/generated";
-import { Prisma } from "../prisma/generated";
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateNoticeDto } from './notice.dto';
+import { NoticeType } from '../prisma/generated';
+import { Prisma } from '../prisma/generated';
 
 @Injectable()
 export class NoticeService {
@@ -19,7 +15,7 @@ export class NoticeService {
         isActive: true,
         ...(type && { type }),
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -27,20 +23,16 @@ export class NoticeService {
     const notice = await this.prisma.notice.findFirst({
       where: { id: noticeId, communityId, isActive: true },
     });
-    if (!notice) throw new NotFoundException("Notice not found.");
+    if (!notice) throw new NotFoundException('Notice not found.');
     return notice;
   }
 
-  async createNotice(
-    communityId: string,
-    userId: string,
-    dto: CreateNoticeDto,
-  ) {
+  async createNotice(communityId: string, userId: string, dto: CreateNoticeDto) {
     const membership = await this.prisma.communityMember.findUnique({
       where: { userId_communityId: { userId, communityId } },
     });
     if (!membership) {
-      throw new ForbiddenException("You must join this community to post.");
+      throw new ForbiddenException('You must join this community to post.');
     }
 
     return this.prisma.notice.create({
@@ -59,9 +51,9 @@ export class NoticeService {
     const notice = await this.prisma.notice.findFirst({
       where: { id: noticeId, communityId },
     });
-    if (!notice) throw new NotFoundException("Notice not found.");
+    if (!notice) throw new NotFoundException('Notice not found.');
     if (notice.postedById !== userId) {
-      throw new ForbiddenException("You can only delete your own notices.");
+      throw new ForbiddenException('You can only delete your own notices.');
     }
 
     await this.prisma.notice.update({

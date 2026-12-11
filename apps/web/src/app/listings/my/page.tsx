@@ -1,35 +1,35 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
+'use client';
+import Navbar from '@/components/layout/navbar';
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import api from "@/lib/api";
-import { isLoggedIn } from "@/lib/auth";
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
+import { isLoggedIn } from '@/lib/auth';
 
 const BHK_LABELS: Record<string, string> = {
-  ONE_RK: "1 RK",
-  ONE_BHK: "1 BHK",
-  TWO_BHK: "2 BHK",
-  THREE_BHK: "3 BHK",
-  FOUR_BHK: "4 BHK",
+  ONE_RK: '1 RK',
+  ONE_BHK: '1 BHK',
+  TWO_BHK: '2 BHK',
+  THREE_BHK: '3 BHK',
+  FOUR_BHK: '4 BHK',
 };
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
-  APARTMENT: "Apartment",
-  PG_HOSTEL: "PG / Hostel",
-  OTHER: "Other",
+  APARTMENT: 'Apartment',
+  PG_HOSTEL: 'PG / Hostel',
+  OTHER: 'Other',
 };
 
 export default function MyListingsPage() {
   const router = useRouter();
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState("");
-  const [togglingId, setTogglingId] = useState("");
+  const [deletingId, setDeletingId] = useState('');
+  const [togglingId, setTogglingId] = useState('');
 
   useEffect(() => {
     if (!isLoggedIn()) {
-      router.push("/login");
+      router.push('/login');
       return;
     }
     fetchMyListings();
@@ -37,7 +37,7 @@ export default function MyListingsPage() {
 
   const fetchMyListings = async () => {
     try {
-      const res = await api.get("/api/listings/my");
+      const res = await api.get('/api/listings/my');
       setProperties(res.data || []);
     } catch {
     } finally {
@@ -49,24 +49,22 @@ export default function MyListingsPage() {
     setTogglingId(id);
     try {
       await api.patch(`/api/listings/${id}`, { isAvailable: !current });
-      setProperties((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, isAvailable: !current } : p)),
-      );
+      setProperties((prev) => prev.map((p) => (p.id === id ? { ...p, isAvailable: !current } : p)));
     } catch {
     } finally {
-      setTogglingId("");
+      setTogglingId('');
     }
   };
 
   const deleteProperty = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this listing?")) return;
+    if (!confirm('Are you sure you want to delete this listing?')) return;
     setDeletingId(id);
     try {
       await api.delete(`/api/listings/${id}`);
       setProperties((prev) => prev.filter((p) => p.id !== id));
     } catch {
     } finally {
-      setDeletingId("");
+      setDeletingId('');
     }
   };
 
@@ -75,9 +73,9 @@ export default function MyListingsPage() {
     { label: string; bg: string; text: string; icon: React.ReactNode }
   > = {
     VERIFIED: {
-      label: "Verified",
-      bg: "bg-[#9fdbda]/20",
-      text: "text-[#061b32]",
+      label: 'Verified',
+      bg: 'bg-[#9fdbda]/20',
+      text: 'text-[#061b32]',
       icon: (
         <svg
           width="11"
@@ -92,9 +90,9 @@ export default function MyListingsPage() {
       ),
     },
     PENDING: {
-      label: "Pending Review",
-      bg: "bg-yellow-50",
-      text: "text-yellow-700",
+      label: 'Pending Review',
+      bg: 'bg-yellow-50',
+      text: 'text-yellow-700',
       icon: (
         <svg
           width="11"
@@ -110,9 +108,9 @@ export default function MyListingsPage() {
       ),
     },
     REJECTED: {
-      label: "Rejected",
-      bg: "bg-red-50",
-      text: "text-red-600",
+      label: 'Rejected',
+      bg: 'bg-red-50',
+      text: 'text-red-600',
       icon: (
         <svg
           width="11"
@@ -138,8 +136,7 @@ export default function MyListingsPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#061b32]">My Listings</h1>
             <p className="mt-1 text-sm text-[#061b32]/50">
-              {properties.length}{" "}
-              {properties.length === 1 ? "property" : "properties"} listed
+              {properties.length} {properties.length === 1 ? 'property' : 'properties'} listed
             </p>
           </div>
           <Link
@@ -193,12 +190,8 @@ export default function MyListingsPage() {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
-            <p className="text-lg font-semibold text-[#061b32]">
-              No listings yet
-            </p>
-            <p className="mt-1 text-sm text-[#061b32]/50">
-              Start by listing your first property
-            </p>
+            <p className="text-lg font-semibold text-[#061b32]">No listings yet</p>
+            <p className="mt-1 text-sm text-[#061b32]/50">Start by listing your first property</p>
             <Link
               href="/listings/create"
               className="mt-5 rounded-xl bg-[#061b32] px-6 py-3 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
@@ -211,8 +204,7 @@ export default function MyListingsPage() {
         {!loading && properties.length > 0 && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {properties.map((p) => {
-              const status =
-                statusConfig[p.verificationStatus] || statusConfig.PENDING;
+              const status = statusConfig[p.verificationStatus] || statusConfig.PENDING;
               return (
                 <div
                   key={p.id}
@@ -220,11 +212,7 @@ export default function MyListingsPage() {
                 >
                   <div className="relative h-48 bg-[#f0f7f7]">
                     {p.images?.length > 0 ? (
-                      <img
-                        src={p.images[0]}
-                        alt={p.title}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[#061b32]/20">
                         <svg
@@ -249,11 +237,9 @@ export default function MyListingsPage() {
                   </div>
 
                   <div className="p-4">
-                    <h3 className="font-semibold text-[#061b32] text-sm">
-                      {p.title}
-                    </h3>
+                    <h3 className="font-semibold text-[#061b32] text-sm">{p.title}</h3>
                     <p className="mt-0.5 text-xs text-[#061b32]/50">
-                      {p.locality ? `${p.locality}, ` : ""}
+                      {p.locality ? `${p.locality}, ` : ''}
                       {p.city}
                     </p>
 
@@ -303,24 +289,20 @@ export default function MyListingsPage() {
 
                     <div className="mt-4 flex items-center justify-between border-t border-[#e2e8f0] pt-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-[#061b32]/50">
-                          Available
-                        </span>
+                        <span className="text-xs text-[#061b32]/50">Available</span>
                         <button
-                          onClick={() =>
-                            toggleAvailability(p.id, p.isAvailable)
-                          }
+                          onClick={() => toggleAvailability(p.id, p.isAvailable)}
                           disabled={togglingId === p.id}
-                          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 ${p.isAvailable ? "bg-[#9fdbda]" : "bg-[#e2e8f0]"} disabled:opacity-50`}
+                          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 ${p.isAvailable ? 'bg-[#9fdbda]' : 'bg-[#e2e8f0]'} disabled:opacity-50`}
                         >
                           <span
-                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 ${p.isAvailable ? "translate-x-4" : "translate-x-1"}`}
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform duration-200 ${p.isAvailable ? 'translate-x-4' : 'translate-x-1'}`}
                           />
                         </button>
                         <span
-                          className={`text-xs font-medium ${p.isAvailable ? "text-[#9fdbda]" : "text-[#061b32]/30"}`}
+                          className={`text-xs font-medium ${p.isAvailable ? 'text-[#9fdbda]' : 'text-[#061b32]/30'}`}
                         >
-                          {p.isAvailable ? "On" : "Off"}
+                          {p.isAvailable ? 'On' : 'Off'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
