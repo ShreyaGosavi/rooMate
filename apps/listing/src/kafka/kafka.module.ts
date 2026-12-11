@@ -1,5 +1,5 @@
-import { Global, Module } from "@nestjs/common";
-import { KafkaProducer } from "./kafka.producer";
+import { Global, Module } from '@nestjs/common';
+import { KafkaProducer } from './kafka.producer';
 
 @Global()
 @Module({

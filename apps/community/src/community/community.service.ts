@@ -1,13 +1,9 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-} from "@nestjs/common";
-import axios from "axios";
-import { PrismaService } from "../prisma/prisma.service";
-import { KafkaProducer } from "../kafka/kafka.producer";
-import { RequestCommunityDto } from "./community.dto";
-import { RequestStatus } from "../prisma/generated";
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import axios from 'axios';
+import { PrismaService } from '../prisma/prisma.service';
+import { KafkaProducer } from '../kafka/kafka.producer';
+import { RequestCommunityDto } from './community.dto';
+import { RequestStatus } from '../prisma/generated';
 
 @Injectable()
 export class CommunityService {
@@ -20,8 +16,8 @@ export class CommunityService {
     const communities = await this.prisma.community.findMany({
       where: {
         OR: [
-          { name: { contains: query, mode: "insensitive" } },
-          { city: { contains: query, mode: "insensitive" } },
+          { name: { contains: query, mode: 'insensitive' } },
+          { city: { contains: query, mode: 'insensitive' } },
         ],
       },
       include: {
@@ -29,23 +25,17 @@ export class CommunityService {
       },
     });
 
-    const exactNameMatch = communities.some(
-      (c) => c.name.toLowerCase() === query.toLowerCase(),
-    );
+    const exactNameMatch = communities.some((c) => c.name.toLowerCase() === query.toLowerCase());
 
     return { communities, showRequestButton: !exactNameMatch };
   }
 
-  async requestCommunity(
-    dto: RequestCommunityDto,
-    userId: string,
-    userEmail: string,
-  ) {
+  async requestCommunity(dto: RequestCommunityDto, userId: string, userEmail: string) {
     const existing = await this.prisma.community.findUnique({
       where: { name_city: { name: dto.communityName, city: dto.city } },
     });
     if (existing) {
-      throw new ConflictException("Community already exists. You can join it!");
+      throw new ConflictException('Community already exists. You can join it!');
     }
 
     const existingRequest = await this.prisma.communityRequest.findUnique({
@@ -57,9 +47,7 @@ export class CommunityService {
       },
     });
     if (existingRequest) {
-      throw new ConflictException(
-        "A request for this community is already pending.",
-      );
+      throw new ConflictException('A request for this community is already pending.');
     }
 
     const request = await this.prisma.communityRequest.create({
@@ -74,7 +62,7 @@ export class CommunityService {
       },
     });
 
-    await this.kafka.emit("community.requested", {
+    await this.kafka.emit('community.requested', {
       requestId: request.id,
       communityName: dto.communityName,
       type: dto.type,
@@ -83,38 +71,38 @@ export class CommunityService {
       requestedByEmail: userEmail,
     });
 
-    return { message: "Request submitted successfully.", request };
+    return { message: 'Request submitted successfully.', request };
   }
 
   async join(communityId: string, userId: string) {
     const community = await this.prisma.community.findUnique({
       where: { id: communityId },
     });
-    if (!community) throw new NotFoundException("Community not found.");
+    if (!community) throw new NotFoundException('Community not found.');
 
     const alreadyMember = await this.prisma.communityMember.findUnique({
       where: { userId_communityId: { userId, communityId } },
     });
-    if (alreadyMember) throw new ConflictException("You are already a member.");
+    if (alreadyMember) throw new ConflictException('You are already a member.');
 
     const member = await this.prisma.communityMember.create({
       data: { userId, communityId },
     });
 
-    return { message: "Joined successfully.", member };
+    return { message: 'Joined successfully.', member };
   }
 
   async leave(communityId: string, userId: string) {
     const member = await this.prisma.communityMember.findUnique({
       where: { userId_communityId: { userId, communityId } },
     });
-    if (!member) throw new NotFoundException("You are not a member.");
+    if (!member) throw new NotFoundException('You are not a member.');
 
     await this.prisma.communityMember.delete({
       where: { userId_communityId: { userId, communityId } },
     });
 
-    return { message: "Left community successfully." };
+    return { message: 'Left community successfully.' };
   }
 
   async getMyCommunities(userId: string) {
@@ -125,14 +113,14 @@ export class CommunityService {
           include: { _count: { select: { members: true, notices: true } } },
         },
       },
-      orderBy: { joinedAt: "desc" },
+      orderBy: { joinedAt: 'desc' },
     });
   }
 
   async getMyRequests(userId: string) {
     return this.prisma.communityRequest.findMany({
       where: { requestedById: userId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -140,20 +128,18 @@ export class CommunityService {
     const request = await this.prisma.communityRequest.findUnique({
       where: { id: requestId },
     });
-    if (!request) throw new NotFoundException("Request not found.");
+    if (!request) throw new NotFoundException('Request not found.');
 
     const updated = await this.prisma.communityRequest.update({
       where: { id: requestId },
       data: { status },
     });
 
-    let requesterEmail = "";
+    let requesterEmail = '';
     try {
-      const authUrl = process.env.AUTH_SERVICE_URL ?? "http://localhost:3001";
-      const res = await axios.get(
-        `${authUrl}/api/auth/users/${request.requestedById}`,
-      );
-      requesterEmail = res.data?.email ?? "";
+      const authUrl = process.env.AUTH_SERVICE_URL ?? 'http://localhost:3001';
+      const res = await axios.get(`${authUrl}/api/auth/users/${request.requestedById}`);
+      requesterEmail = res.data?.email ?? '';
     } catch {
       /* email lookup failed, continue without it */
     }
@@ -170,14 +156,14 @@ export class CommunityService {
         },
       });
 
-      await this.kafka.emit("community.approved", {
+      await this.kafka.emit('community.approved', {
         requestId,
         communityName: request.communityName,
         requestedById: request.requestedById,
         requesterEmail,
       });
     } else {
-      await this.kafka.emit("community.rejected", {
+      await this.kafka.emit('community.rejected', {
         requestId,
         communityName: request.communityName,
         requestedById: request.requestedById,
@@ -190,8 +176,8 @@ export class CommunityService {
 
   async findAllPendingRequests() {
     return this.prisma.communityRequest.findMany({
-      where: { status: "PENDING" },
-      orderBy: { createdAt: "desc" },
+      where: { status: 'PENDING' },
+      orderBy: { createdAt: 'desc' },
     });
   }
 }

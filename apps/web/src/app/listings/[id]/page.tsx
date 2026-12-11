@@ -1,41 +1,41 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
+'use client';
+import Navbar from '@/components/layout/navbar';
 
-import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
-import api from "@/lib/api";
+import { useState, useEffect } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import api from '@/lib/api';
 
 const BHK_LABELS: Record<string, string> = {
-  ONE_RK: "1 RK",
-  ONE_BHK: "1 BHK",
-  TWO_BHK: "2 BHK",
-  THREE_BHK: "3 BHK",
-  FOUR_BHK: "4 BHK",
+  ONE_RK: '1 RK',
+  ONE_BHK: '1 BHK',
+  TWO_BHK: '2 BHK',
+  THREE_BHK: '3 BHK',
+  FOUR_BHK: '4 BHK',
 };
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
-  APARTMENT: "Apartment",
-  PG_HOSTEL: "PG / Hostel",
-  OTHER: "Other",
+  APARTMENT: 'Apartment',
+  PG_HOSTEL: 'PG / Hostel',
+  OTHER: 'Other',
 };
 const AMENITY_LABELS: Record<string, string> = {
-  WIFI: "Wi-Fi",
-  AC: "AC",
-  PARKING: "Parking",
-  LAUNDRY: "Laundry",
-  GYM: "Gym",
-  POWER_BACKUP: "Power Backup",
-  WATER_SUPPLY: "Water Supply",
-  FURNISHED_BED: "Furnished Bed",
-  ATTACHED_BATHROOM: "Attached Bathroom",
-  SECURITY: "Security",
-  CCTV: "CCTV",
-  LIFT: "Lift",
-  PURIFIER: "Water Purifier",
+  WIFI: 'Wi-Fi',
+  AC: 'AC',
+  PARKING: 'Parking',
+  LAUNDRY: 'Laundry',
+  GYM: 'Gym',
+  POWER_BACKUP: 'Power Backup',
+  WATER_SUPPLY: 'Water Supply',
+  FURNISHED_BED: 'Furnished Bed',
+  ATTACHED_BATHROOM: 'Attached Bathroom',
+  SECURITY: 'Security',
+  CCTV: 'CCTV',
+  LIFT: 'Lift',
+  PURIFIER: 'Water Purifier',
 };
 
-const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? "";
+const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -45,14 +45,14 @@ export default function PropertyDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(0);
   const [startingConv, setStartingConv] = useState(false);
-  const [convError, setConvError] = useState("");
-  const [myId, setMyId] = useState("");
+  const [convError, setConvError] = useState('');
+  const [myId, setMyId] = useState('');
 
   useEffect(() => {
     try {
-      const token = localStorage.getItem("accessToken");
+      const token = localStorage.getItem('accessToken');
       if (token) {
-        const payload = JSON.parse(atob(token.split(".")[1]));
+        const payload = JSON.parse(atob(token.split('.')[1]));
         setMyId(payload.sub);
       }
     } catch {}
@@ -69,7 +69,7 @@ export default function PropertyDetailPage() {
         setProperty(propRes.data);
         setSimilar(simRes.data || []);
       } catch {
-        router.push("/listings");
+        router.push('/listings');
       } finally {
         setLoading(false);
       }
@@ -91,13 +91,13 @@ export default function PropertyDetailPage() {
   const handleMessageOwner = async () => {
     setStartingConv(true);
     try {
-      const res = await api.post("/api/conversations", {
+      const res = await api.post('/api/conversations', {
         otherUserId: property.ownerId,
       });
       const convId = res.data._id;
       router.push(`/conversations?id=${convId}`);
     } catch {
-      setConvError("Please log in to message the owner.");
+      setConvError('Please log in to message the owner.');
     } finally {
       setStartingConv(false);
     }
@@ -126,9 +126,9 @@ export default function PropertyDetailPage() {
                       className="h-full w-full object-cover"
                     />
                     <div
-                      className={`absolute top-4 left-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${property.verificationStatus === "VERIFIED" ? "bg-[#9fdbda] text-[#061b32]" : "bg-yellow-100 text-yellow-700"}`}
+                      className={`absolute top-4 left-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${property.verificationStatus === 'VERIFIED' ? 'bg-[#9fdbda] text-[#061b32]' : 'bg-yellow-100 text-yellow-700'}`}
                     >
-                      {property.verificationStatus === "VERIFIED" ? (
+                      {property.verificationStatus === 'VERIFIED' ? (
                         <>
                           <svg
                             width="11"
@@ -139,7 +139,7 @@ export default function PropertyDetailPage() {
                             strokeWidth="3"
                           >
                             <polyline points="20 6 9 17 4 12" />
-                          </svg>{" "}
+                          </svg>{' '}
                           Verified
                         </>
                       ) : (
@@ -154,7 +154,7 @@ export default function PropertyDetailPage() {
                           >
                             <circle cx="12" cy="12" r="10" />
                             <polyline points="12 6 12 12 16 14" />
-                          </svg>{" "}
+                          </svg>{' '}
                           Pending Verification
                         </>
                       )}
@@ -166,13 +166,9 @@ export default function PropertyDetailPage() {
                         <button
                           key={i}
                           onClick={() => setActivePhoto(i)}
-                          className={`shrink-0 h-16 w-20 rounded-lg overflow-hidden border-2 transition-all ${activePhoto === i ? "border-[#9fdbda]" : "border-transparent"}`}
+                          className={`shrink-0 h-16 w-20 rounded-lg overflow-hidden border-2 transition-all ${activePhoto === i ? 'border-[#9fdbda]' : 'border-transparent'}`}
                         >
-                          <img
-                            src={img}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
+                          <img src={img} alt="" className="h-full w-full object-cover" />
                         </button>
                       ))}
                     </div>
@@ -197,9 +193,7 @@ export default function PropertyDetailPage() {
             </div>
 
             <div className="mt-6">
-              <h1 className="text-2xl font-bold text-[#061b32]">
-                {property.title}
-              </h1>
+              <h1 className="text-2xl font-bold text-[#061b32]">{property.title}</h1>
               <p className="mt-1 flex items-center gap-1.5 text-sm text-[#061b32]/50">
                 <svg
                   width="14"
@@ -212,14 +206,9 @@ export default function PropertyDetailPage() {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                {[
-                  property.addressLine1,
-                  property.locality,
-                  property.city,
-                  property.state,
-                ]
+                {[property.addressLine1, property.locality, property.city, property.state]
                   .filter(Boolean)
-                  .join(", ")}
+                  .join(', ')}
               </p>
               {property.suitableFitFor?.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -238,28 +227,20 @@ export default function PropertyDetailPage() {
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 {
-                  label: "BHK",
+                  label: 'BHK',
                   value: BHK_LABELS[property.bhk] || property.bhk,
                 },
                 {
-                  label: "Type",
-                  value:
-                    PROPERTY_TYPE_LABELS[property.propertyType] ||
-                    property.propertyType,
+                  label: 'Type',
+                  value: PROPERTY_TYPE_LABELS[property.propertyType] || property.propertyType,
                 },
                 {
-                  label: "Sharing",
-                  value:
-                    property.sharing === 1
-                      ? "Private Room"
-                      : `${property.sharing} People`,
+                  label: 'Sharing',
+                  value: property.sharing === 1 ? 'Private Room' : `${property.sharing} People`,
                 },
                 {
-                  label: "For",
-                  value:
-                    property.genderPreference === "MALE"
-                      ? "Boys Only"
-                      : "Girls Only",
+                  label: 'For',
+                  value: property.genderPreference === 'MALE' ? 'Boys Only' : 'Girls Only',
                 },
               ].map((d) => (
                 <div
@@ -267,18 +248,14 @@ export default function PropertyDetailPage() {
                   className="rounded-xl border border-[#e2e8f0] bg-[#f8fafa] p-4 text-center"
                 >
                   <p className="text-xs text-[#061b32]/40 mb-1">{d.label}</p>
-                  <p className="text-sm font-semibold text-[#061b32]">
-                    {d.value}
-                  </p>
+                  <p className="text-sm font-semibold text-[#061b32]">{d.value}</p>
                 </div>
               ))}
             </div>
 
             {property.amenities?.length > 0 && (
               <div className="mt-8">
-                <h2 className="text-lg font-bold text-[#061b32] mb-4">
-                  Amenities
-                </h2>
+                <h2 className="text-lg font-bold text-[#061b32] mb-4">Amenities</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {property.amenities.map((a: string) => (
                     <div
@@ -304,9 +281,7 @@ export default function PropertyDetailPage() {
 
             {rules.length > 0 && (
               <div className="mt-8">
-                <h2 className="text-lg font-bold text-[#061b32] mb-4">
-                  House Rules
-                </h2>
+                <h2 className="text-lg font-bold text-[#061b32] mb-4">House Rules</h2>
                 <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafa] p-5 space-y-3">
                   {rules.map((r: string, i: number) => (
                     <div key={i} className="flex items-start gap-3">
@@ -352,16 +327,12 @@ export default function PropertyDetailPage() {
                   loading="lazy"
                 />
               </div>
-              <p className="mt-2 text-xs text-[#061b32]/40">
-                {property.formattedAddress}
-              </p>
+              <p className="mt-2 text-xs text-[#061b32]/40">{property.formattedAddress}</p>
             </div>
 
             {similar.length > 0 && (
               <div className="mt-10">
-                <h2 className="text-lg font-bold text-[#061b32] mb-4">
-                  Similar Properties
-                </h2>
+                <h2 className="text-lg font-bold text-[#061b32] mb-4">Similar Properties</h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {similar.map((p: any) => (
                     <Link
@@ -400,9 +371,7 @@ export default function PropertyDetailPage() {
                         </p>
                         <p className="text-sm font-bold text-[#061b32] mt-1">
                           ₹{p.rent.toLocaleString()}
-                          <span className="text-xs font-normal text-[#061b32]/40">
-                            /mo
-                          </span>
+                          <span className="text-xs font-normal text-[#061b32]/40">/mo</span>
                         </p>
                       </div>
                     </Link>
@@ -440,19 +409,18 @@ export default function PropertyDetailPage() {
                     <div className="flex justify-between">
                       <span className="text-[#061b32]/50">Available From</span>
                       <span className="font-medium text-[#061b32]">
-                        {new Date(property.availableFrom).toLocaleDateString(
-                          "en-IN",
-                          { day: "numeric", month: "short", year: "numeric" },
-                        )}
+                        {new Date(property.availableFrom).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </span>
                     </div>
                   )}
                   {property.visitingHrs && (
                     <div className="flex justify-between">
                       <span className="text-[#061b32]/50">Visit Timings</span>
-                      <span className="font-medium text-[#061b32]">
-                        {property.visitingHrs}
-                      </span>
+                      <span className="font-medium text-[#061b32]">{property.visitingHrs}</span>
                     </div>
                   )}
                 </div>
@@ -493,14 +461,10 @@ export default function PropertyDetailPage() {
                       >
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                       </svg>
-                      {startingConv ? "Opening..." : "Message Owner"}
+                      {startingConv ? 'Opening...' : 'Message Owner'}
                     </button>
                   )}
-                  {convError && (
-                    <p className="text-xs text-red-500 text-center">
-                      {convError}
-                    </p>
-                  )}
+                  {convError && <p className="text-xs text-red-500 text-center">{convError}</p>}
                 </div>
               </div>
               <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafa] p-4">
@@ -517,12 +481,10 @@ export default function PropertyDetailPage() {
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                   </svg>
                   <div>
-                    <p className="text-xs font-semibold text-[#061b32]">
-                      Safe & Verified
-                    </p>
+                    <p className="text-xs font-semibold text-[#061b32]">Safe & Verified</p>
                     <p className="text-xs text-[#061b32]/50 mt-0.5">
-                      This listing has been reviewed by our team. Always visit
-                      in person before making any payment.
+                      This listing has been reviewed by our team. Always visit in person before
+                      making any payment.
                     </p>
                   </div>
                 </div>

@@ -1,15 +1,10 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { PropertyService } from "../property.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { UploadService } from "../../upload/upload.service";
-import { KafkaProducer } from "../../kafka/kafka.producer";
-import { NotFoundException, ForbiddenException } from "@nestjs/common";
-import {
-  PropertyVerificationStatus,
-  PropertyType,
-  Gender,
-  BHK,
-} from "../../prisma/generated";
+import { Test, TestingModule } from '@nestjs/testing';
+import { PropertyService } from '../property.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { UploadService } from '../../upload/upload.service';
+import { KafkaProducer } from '../../kafka/kafka.producer';
+import { NotFoundException, ForbiddenException } from '@nestjs/common';
+import { PropertyVerificationStatus, PropertyType, Gender, BHK } from '../../prisma/generated';
 
 const mockPrisma = {
   property: {
@@ -33,10 +28,8 @@ const mockPrisma = {
 };
 
 const mockUpload = {
-  uploadPhoto: jest.fn().mockResolvedValue("https://s3.example.com/photo.jpg"),
-  uploadOwnershipProof: jest
-    .fn()
-    .mockResolvedValue("ownership-proof/123/proof.pdf"),
+  uploadPhoto: jest.fn().mockResolvedValue('https://s3.example.com/photo.jpg'),
+  uploadOwnershipProof: jest.fn().mockResolvedValue('ownership-proof/123/proof.pdf'),
 };
 
 const mockKafka = {
@@ -44,8 +37,8 @@ const mockKafka = {
 };
 
 const mockProperty = {
-  id: "prop-1",
-  title: "Test PG",
+  id: 'prop-1',
+  title: 'Test PG',
   propertyType: PropertyType.PG_HOSTEL,
   rent: 10000,
   deposit: 20000,
@@ -53,17 +46,17 @@ const mockProperty = {
   sharing: 2,
   genderPreference: Gender.MALE,
   bhk: BHK.ONE_BHK,
-  city: "Pune",
-  locality: "Kothrud",
-  district: "Pune",
-  state: "Maharashtra",
-  country: "India",
-  postalCode: "411038",
-  addressLine1: "123 Main St",
+  city: 'Pune',
+  locality: 'Kothrud',
+  district: 'Pune',
+  state: 'Maharashtra',
+  country: 'India',
+  postalCode: '411038',
+  addressLine1: '123 Main St',
   latitude: 18.5074,
   longitude: 73.8077,
-  ownerId: "user-1",
-  ownerPhone: "9999999999",
+  ownerId: 'user-1',
+  ownerPhone: '9999999999',
   images: [],
   suitableFitFor: [],
   amenities: [],
@@ -73,7 +66,7 @@ const mockProperty = {
   updatedAt: new Date(),
 };
 
-describe("PropertyService", () => {
+describe('PropertyService', () => {
   let service: PropertyService;
 
   beforeEach(async () => {
@@ -90,12 +83,12 @@ describe("PropertyService", () => {
     jest.clearAllMocks();
   });
 
-  describe("create", () => {
-    it("should create a property and emit kafka event", async () => {
+  describe('create', () => {
+    it('should create a property and emit kafka event', async () => {
       mockPrisma.property.create.mockResolvedValue(mockProperty);
 
       const dto = {
-        title: "Test PG",
+        title: 'Test PG',
         propertyType: PropertyType.PG_HOSTEL,
         rent: 10000,
         deposit: 20000,
@@ -103,68 +96,66 @@ describe("PropertyService", () => {
         sharing: 2,
         genderPreference: Gender.MALE,
         bhk: BHK.ONE_BHK,
-        addressLine1: "123 Main St",
-        locality: "Kothrud",
-        city: "Pune",
-        district: "Pune",
-        state: "Maharashtra",
-        country: "India",
-        postalCode: "411038",
+        addressLine1: '123 Main St',
+        locality: 'Kothrud',
+        city: 'Pune',
+        district: 'Pune',
+        state: 'Maharashtra',
+        country: 'India',
+        postalCode: '411038',
         latitude: 18.5074,
         longitude: 73.8077,
-        ownerPhone: "9999999999",
+        ownerPhone: '9999999999',
         suitableFitFor: [],
         amenities: [],
       };
 
-      const result = await service.create(dto, "user-1", "user@test.com", []);
+      const result = await service.create(dto, 'user-1', 'user@test.com', []);
 
-      expect(result).toHaveProperty("propertyId");
+      expect(result).toHaveProperty('propertyId');
       expect(mockPrisma.property.create).toHaveBeenCalledTimes(1);
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "property.created",
+        'property.created',
         expect.objectContaining({
-          ownerId: "user-1",
-          ownerEmail: "user@test.com",
+          ownerId: 'user-1',
+          ownerEmail: 'user@test.com',
         }),
       );
     });
   });
 
-  describe("findById", () => {
-    it("should return property and increment viewCount", async () => {
+  describe('findById', () => {
+    it('should return property and increment viewCount', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
       mockPrisma.propertyStats.update.mockResolvedValue({});
 
-      const result = await service.findById("prop-1");
+      const result = await service.findById('prop-1');
 
       expect(result).toEqual(mockProperty);
       expect(mockPrisma.propertyStats.update).toHaveBeenCalledWith({
-        where: { propertyId: "prop-1" },
+        where: { propertyId: 'prop-1' },
         data: { viewCount: { increment: 1 } },
       });
     });
 
-    it("should throw NotFoundException if property not found", async () => {
+    it('should throw NotFoundException if property not found', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(null);
 
-      await expect(service.findById("bad-id")).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.findById('bad-id')).rejects.toThrow(NotFoundException);
     });
   });
 
-  describe("findSimilar", () => {
-    it("should return similar properties within ±30% rent range", async () => {
+  describe('findSimilar', () => {
+    it('should return similar properties within ±30% rent range', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
       mockPrisma.property.findMany.mockResolvedValue([]);
 
-      await service.findSimilar("prop-1");
+      await service.findSimilar('prop-1');
 
       expect(mockPrisma.property.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            city: "Pune",
+            city: 'Pune',
             propertyType: PropertyType.PG_HOSTEL,
             rent: { gte: 7000, lte: 13000 },
           }),
@@ -173,91 +164,89 @@ describe("PropertyService", () => {
     });
   });
 
-  describe("update", () => {
-    it("should update property if user is owner", async () => {
+  describe('update', () => {
+    it('should update property if user is owner', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
       mockPrisma.property.update.mockResolvedValue({
         ...mockProperty,
         rent: 12000,
       });
 
-      const result = await service.update("prop-1", "user-1", { rent: 12000 });
+      const result = await service.update('prop-1', 'user-1', { rent: 12000 });
 
       expect(result.rent).toBe(12000);
     });
 
-    it("should throw ForbiddenException if user is not owner", async () => {
+    it('should throw ForbiddenException if user is not owner', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
 
-      await expect(
-        service.update("prop-1", "other-user", { rent: 12000 }),
-      ).rejects.toThrow(ForbiddenException);
-    });
-  });
-
-  describe("remove", () => {
-    it("should delete property if user is owner", async () => {
-      mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
-      mockPrisma.property.delete.mockResolvedValue({});
-
-      const result = await service.remove("prop-1", "user-1");
-
-      expect(result).toEqual({ deleted: true });
-    });
-
-    it("should throw ForbiddenException if user is not owner", async () => {
-      mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
-
-      await expect(service.remove("prop-1", "other-user")).rejects.toThrow(
+      await expect(service.update('prop-1', 'other-user', { rent: 12000 })).rejects.toThrow(
         ForbiddenException,
       );
     });
   });
 
-  describe("updateVerificationStatus", () => {
-    it("should approve property and emit property.approved", async () => {
+  describe('remove', () => {
+    it('should delete property if user is owner', async () => {
+      mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
+      mockPrisma.property.delete.mockResolvedValue({});
+
+      const result = await service.remove('prop-1', 'user-1');
+
+      expect(result).toEqual({ deleted: true });
+    });
+
+    it('should throw ForbiddenException if user is not owner', async () => {
+      mockPrisma.property.findUnique.mockResolvedValue(mockProperty);
+
+      await expect(service.remove('prop-1', 'other-user')).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('updateVerificationStatus', () => {
+    it('should approve property and emit property.approved', async () => {
       mockPrisma.property.update.mockResolvedValue({
         ...mockProperty,
-        ownerId: "user-1",
+        ownerId: 'user-1',
       });
 
       await service.updateVerificationStatus(
-        "prop-1",
+        'prop-1',
         PropertyVerificationStatus.VERIFIED,
-        "user@test.com",
+        'user@test.com',
       );
 
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "property.approved",
+        'property.approved',
         expect.objectContaining({
-          propertyId: "prop-1",
+          propertyId: 'prop-1',
         }),
       );
     });
 
-    it("should reject property and emit property.rejected", async () => {
+    it('should reject property and emit property.rejected', async () => {
       mockPrisma.property.update.mockResolvedValue({
         ...mockProperty,
-        ownerId: "user-1",
+        ownerId: 'user-1',
       });
 
       await service.updateVerificationStatus(
-        "prop-1",
+        'prop-1',
         PropertyVerificationStatus.REJECTED,
-        "user@test.com",
+        'user@test.com',
       );
 
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "property.rejected",
+        'property.rejected',
         expect.objectContaining({
-          propertyId: "prop-1",
+          propertyId: 'prop-1',
         }),
       );
     });
   });
 
-  describe("findAll", () => {
-    it("should return paginated listings without geo filter", async () => {
+  describe('findAll', () => {
+    it('should return paginated listings without geo filter', async () => {
       mockPrisma.property.findMany.mockResolvedValue([mockProperty]);
       mockPrisma.property.count.mockResolvedValue(1);
 
@@ -267,7 +256,7 @@ describe("PropertyService", () => {
       expect(result.total).toBe(1);
     });
 
-    it("should use $queryRaw when lat and lng are provided", async () => {
+    it('should use $queryRaw when lat and lng are provided', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([mockProperty]);
 
       const result = await service.findAll({
@@ -281,38 +270,36 @@ describe("PropertyService", () => {
     });
   });
 
-  describe("findMyListings", () => {
-    it("should return all listings for an owner", async () => {
+  describe('findMyListings', () => {
+    it('should return all listings for an owner', async () => {
       mockPrisma.property.findMany.mockResolvedValue([mockProperty]);
 
-      const result = await service.findMyListings("user-1");
+      const result = await service.findMyListings('user-1');
 
       expect(result).toHaveLength(1);
       expect(mockPrisma.property.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { ownerId: "user-1" },
+          where: { ownerId: 'user-1' },
         }),
       );
     });
   });
 
-  describe("remove", () => {
-    it("should throw NotFoundException if property does not exist", async () => {
+  describe('remove', () => {
+    it('should throw NotFoundException if property does not exist', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(null);
 
-      await expect(service.remove("bad-id", "user-1")).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.remove('bad-id', 'user-1')).rejects.toThrow(NotFoundException);
     });
   });
 
-  describe("update", () => {
-    it("should throw NotFoundException if property does not exist", async () => {
+  describe('update', () => {
+    it('should throw NotFoundException if property does not exist', async () => {
       mockPrisma.property.findUnique.mockResolvedValue(null);
 
-      await expect(
-        service.update("bad-id", "user-1", { rent: 12000 }),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.update('bad-id', 'user-1', { rent: 12000 })).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

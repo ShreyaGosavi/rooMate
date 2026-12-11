@@ -11,19 +11,15 @@ import {
   Request,
   UseInterceptors,
   UploadedFiles,
-} from "@nestjs/common";
-import { FileFieldsInterceptor } from "@nestjs/platform-express";
-import { PropertyService } from "./property.service";
-import { UploadService } from "../upload/upload.service";
-import { GatewayGuard } from "../auth/gateway.guard";
-import {
-  UpdatePropertyDto,
-  FilterPropertiesDto,
-  parseCreateDto,
-} from "./property.dto";
-import { PropertyVerificationStatus } from "../prisma/generated";
+} from '@nestjs/common';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { PropertyService } from './property.service';
+import { UploadService } from '../upload/upload.service';
+import { GatewayGuard } from '../auth/gateway.guard';
+import { UpdatePropertyDto, FilterPropertiesDto, parseCreateDto } from './property.dto';
+import { PropertyVerificationStatus } from '../prisma/generated';
 
-@Controller("listings")
+@Controller('listings')
 export class PropertyController {
   constructor(
     private readonly propertyService: PropertyService,
@@ -34,8 +30,8 @@ export class PropertyController {
   @UseGuards(GatewayGuard)
   @UseInterceptors(
     FileFieldsInterceptor([
-      { name: "photos", maxCount: 10 },
-      { name: "ownershipProof", maxCount: 1 },
+      { name: 'photos', maxCount: 10 },
+      { name: 'ownershipProof', maxCount: 1 },
     ]),
   )
   create(
@@ -62,62 +58,52 @@ export class PropertyController {
     return this.propertyService.findAll(filters);
   }
 
-  @Get("my")
+  @Get('my')
   @UseGuards(GatewayGuard)
   findMyListings(@Request() req: any) {
     return this.propertyService.findMyListings(req.user.id);
   }
 
-  @Get("admin/pending")
+  @Get('admin/pending')
   findPending() {
     return this.propertyService.findPending();
   }
-  @Get(":id")
-  findById(@Param("id") id: string) {
+  @Get(':id')
+  findById(@Param('id') id: string) {
     return this.propertyService.findById(id);
   }
 
-  @Get(":id/similar")
-  findSimilar(@Param("id") id: string) {
+  @Get(':id/similar')
+  findSimilar(@Param('id') id: string) {
     return this.propertyService.findSimilar(id);
   }
 
-  @Patch(":id")
+  @Patch(':id')
   @UseGuards(GatewayGuard)
-  update(
-    @Param("id") id: string,
-    @Request() req: any,
-    @Body() dto: UpdatePropertyDto,
-  ) {
+  update(@Param('id') id: string, @Request() req: any, @Body() dto: UpdatePropertyDto) {
     return this.propertyService.update(id, req.user.id, dto);
   }
 
-  @Delete(":id")
+  @Delete(':id')
   @UseGuards(GatewayGuard)
-  remove(@Param("id") id: string, @Request() req: any) {
+  remove(@Param('id') id: string, @Request() req: any) {
     return this.propertyService.remove(id, req.user.id);
   }
 
-  @Patch(":id/verify")
+  @Patch(':id/verify')
   @UseGuards(GatewayGuard)
   verify(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body() body: { status: PropertyVerificationStatus; ownerEmail: string },
   ) {
-    return this.propertyService.updateVerificationStatus(
-      id,
-      body.status,
-      body.ownerEmail,
-    );
+    return this.propertyService.updateVerificationStatus(id, body.status, body.ownerEmail);
   }
-  @Get(":id/proof-url")
+  @Get(':id/proof-url')
   @UseGuards(GatewayGuard)
-  async getProofUrl(@Param("id") id: string) {
+  async getProofUrl(@Param('id') id: string) {
     const property = await this.propertyService.findById(id);
     if (!property?.ownershipProof) return { url: null };
-    const url = await this.uploadService.getSignedProofUrl(
-      property.ownershipProof,
-    );
+    const url = await this.uploadService.getSignedProofUrl(property.ownershipProof);
     return { url };
   }
 }

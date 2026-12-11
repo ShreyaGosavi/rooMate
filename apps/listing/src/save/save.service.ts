@@ -1,9 +1,5 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-} from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SaveService {
@@ -13,12 +9,12 @@ export class SaveService {
     const property = await this.prisma.property.findUnique({
       where: { id: propertyId },
     });
-    if (!property) throw new NotFoundException("Property not found");
+    if (!property) throw new NotFoundException('Property not found');
 
     const existing = await this.prisma.savedProperty.findUnique({
       where: { userId_propertyId: { userId, propertyId } },
     });
-    if (existing) throw new ConflictException("Already saved");
+    if (existing) throw new ConflictException('Already saved');
 
     await this.prisma.savedProperty.create({
       data: { userId, propertyId },
@@ -36,7 +32,7 @@ export class SaveService {
     const existing = await this.prisma.savedProperty.findUnique({
       where: { userId_propertyId: { userId, propertyId } },
     });
-    if (!existing) throw new NotFoundException("Not saved");
+    if (!existing) throw new NotFoundException('Not saved');
 
     await this.prisma.savedProperty.delete({
       where: { userId_propertyId: { userId, propertyId } },
@@ -58,7 +54,7 @@ export class SaveService {
           include: { PropertyStats: true },
         },
       },
-      orderBy: { savedAt: "desc" },
+      orderBy: { savedAt: 'desc' },
     });
   }
 }

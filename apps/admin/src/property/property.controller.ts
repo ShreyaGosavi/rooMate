@@ -1,35 +1,26 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Param,
-  Body,
-  UseGuards,
-  Request,
-} from "@nestjs/common";
-import { GatewayGuard } from "../auth/gateway.guard";
-import { AdminGuard } from "../auth/admin.guard";
-import { AdminHttpService } from "../admin.http.service";
+import { Controller, Get, Patch, Param, Body, UseGuards, Request } from '@nestjs/common';
+import { GatewayGuard } from '../auth/gateway.guard';
+import { AdminGuard } from '../auth/admin.guard';
+import { AdminHttpService } from '../admin.http.service';
 
 function extractToken(req: any): string {
-  const auth = req.headers["authorization"];
-  if (typeof auth === "string") return auth.replace("Bearer ", "");
-  return "";
+  const auth = req.headers['authorization'];
+  if (typeof auth === 'string') return auth.replace('Bearer ', '');
+  return '';
 }
 
 function extractUserHeaders(req: any): Record<string, string> {
   return {
-    "x-user-id": req.user?.id ?? "",
-    "x-user-email": req.user?.email ?? "",
-    "x-user-is-admin": "true",
+    'x-user-id': req.user?.id ?? '',
+    'x-user-email': req.user?.email ?? '',
+    'x-user-is-admin': 'true',
   };
 }
 
-@Controller("admin/properties")
+@Controller('admin/properties')
 @UseGuards(GatewayGuard, AdminGuard)
 export class PropertyController {
-  private readonly listingUrl =
-    process.env.LISTING_SERVICE_URL ?? "http://localhost:3003";
+  private readonly listingUrl = process.env.LISTING_SERVICE_URL ?? 'http://localhost:3003';
 
   constructor(private readonly http: AdminHttpService) {}
 
@@ -43,7 +34,7 @@ export class PropertyController {
     );
   }
 
-  @Get("pending")
+  @Get('pending')
   getPendingProperties(@Request() req: any) {
     return this.http.get(
       `${this.listingUrl}/api/listings/admin/pending`,
@@ -53,9 +44,9 @@ export class PropertyController {
     );
   }
 
-  @Patch(":id/verify")
+  @Patch(':id/verify')
   verifyProperty(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body() body: { status: string; ownerEmail: string },
     @Request() req: any,
   ) {

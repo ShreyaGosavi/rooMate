@@ -1,14 +1,11 @@
-"use client";
-import { useEffect, useState } from "react";
+'use client';
+import { useEffect, useState } from 'react';
 
-type Toast = { id: number; message: string; type: "error" | "success" };
+type Toast = { id: number; message: string; type: 'error' | 'success' };
 let toastId = 0;
 const listeners: ((toast: Toast) => void)[] = [];
 
-export function showToast(
-  message: string,
-  type: "error" | "success" = "error",
-) {
+export function showToast(message: string, type: 'error' | 'success' = 'error') {
   const toast = { id: ++toastId, message, type };
   listeners.forEach((l) => l(toast));
 }
@@ -19,10 +16,7 @@ export function ToastContainer() {
   useEffect(() => {
     const handler = (toast: Toast) => {
       setToasts((prev) => [...prev, toast]);
-      setTimeout(
-        () => setToasts((prev) => prev.filter((t) => t.id !== toast.id)),
-        4000,
-      );
+      setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== toast.id)), 4000);
     };
     listeners.push(handler);
     return () => {
@@ -38,9 +32,9 @@ export function ToastContainer() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg text-white max-w-sm ${t.type === "error" ? "bg-red-500" : "bg-[#9fdbda] text-[#061b32]"}`}
+          className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg text-white max-w-sm ${t.type === 'error' ? 'bg-red-500' : 'bg-[#9fdbda] text-[#061b32]'}`}
         >
-          {t.type === "error" ? (
+          {t.type === 'error' ? (
             <svg
               width="16"
               height="16"

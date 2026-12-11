@@ -12,16 +12,16 @@ A few things this diagram is hiding on purpose, explained below: how services ac
 
 Each service owns one clear responsibility and nothing else:
 
-| Service | Responsible for |
-|---|---|
-| Gateway | Single entry point, request routing, CORS, auth guard |
-| Auth | Signup, login, JWT issuing/refresh, email verification |
-| Listing | Property CRUD, search, filters |
-| Community | Roommate communities, join requests |
-| Admin BFF | Approve/reject listings and communities (backend-for-frontend over other services) |
-| Chat | Real-time messaging over WebSocket |
-| Notification | In-app notification feed |
-| Email | Transactional emails, Kafka consumer |
+| Service      | Responsible for                                                                    |
+| ------------ | ---------------------------------------------------------------------------------- |
+| Gateway      | Single entry point, request routing, CORS, auth guard                              |
+| Auth         | Signup, login, JWT issuing/refresh, email verification                             |
+| Listing      | Property CRUD, search, filters                                                     |
+| Community    | Roommate communities, join requests                                                |
+| Admin BFF    | Approve/reject listings and communities (backend-for-frontend over other services) |
+| Chat         | Real-time messaging over WebSocket                                                 |
+| Notification | In-app notification feed                                                           |
+| Email        | Transactional emails, Kafka consumer                                               |
 
 The frontend only ever talks to the Gateway. It has no idea Auth, Listing, and Chat are separate processes — the Gateway is the only thing that routes internally. This is what actually let me build and deploy each service independently, without every change risking the whole app.
 
@@ -36,7 +36,7 @@ This is the one rule I was strictest about while building this. It's tempting to
 Two patterns, used for different reasons:
 
 - **REST, service-to-service** — for anything synchronous, where one service needs a direct answer right now (e.g. Gateway needs Auth to validate a token before routing a request further, or Admin BFF calling Auth/Listing/Community/Notification directly to approve or reject something).
-- **Kafka events** — for anything where a service just needs to *react* to something happening elsewhere, without the original service needing to know or care who's listening. Auth, Listing, and Community all publish events; Notification and Email both consume them independently.
+- **Kafka events** — for anything where a service just needs to _react_ to something happening elsewhere, without the original service needing to know or care who's listening. Auth, Listing, and Community all publish events; Notification and Email both consume them independently.
 
 That second pattern is what actually solves the coupling problem. Without it, Listing would need to directly call Email and Notification every time something happened, and adding a ninth service that also cares about approvals would mean touching Listing's code again. With Kafka, it just subscribes to the same event.
 
@@ -60,4 +60,4 @@ Running 8 services on a single `t3.micro` isn't how you'd do this at real scale 
 
 ---
 
-*See also: [Motivation](motivation.md) · [Tech Stack](tech-stack.md) · [ER Diagram](er-diagram.md) · [Deployment](deployment.md) · [Deployment Experience](deployment-experience.md)*
+_See also: [Motivation](motivation.md) · [Tech Stack](tech-stack.md) · [ER Diagram](er-diagram.md) · [Deployment](deployment.md) · [Deployment Experience](deployment-experience.md)_

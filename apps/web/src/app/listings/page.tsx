@@ -1,39 +1,39 @@
-"use client";
-import Navbar from "@/components/layout/navbar";
+'use client';
+import Navbar from '@/components/layout/navbar';
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import api from "@/lib/api";
-import { isLoggedIn } from "@/lib/auth";
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
+import { isLoggedIn } from '@/lib/auth';
 
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
-  APARTMENT: "Apartment",
-  PG_HOSTEL: "PG / Hostel",
-  OTHER: "Other",
+  APARTMENT: 'Apartment',
+  PG_HOSTEL: 'PG / Hostel',
+  OTHER: 'Other',
 };
 const BHK_LABELS: Record<string, string> = {
-  ONE_RK: "1 RK",
-  ONE_BHK: "1 BHK",
-  TWO_BHK: "2 BHK",
-  THREE_BHK: "3 BHK",
-  FOUR_BHK: "4 BHK",
+  ONE_RK: '1 RK',
+  ONE_BHK: '1 BHK',
+  TWO_BHK: '2 BHK',
+  THREE_BHK: '3 BHK',
+  FOUR_BHK: '4 BHK',
 };
 const AMENITY_LABELS: Record<string, string> = {
-  WIFI: "Wi-Fi",
-  AC: "AC",
-  PARKING: "Parking",
-  LAUNDRY: "Laundry",
-  GYM: "Gym",
-  POWER_BACKUP: "Power Backup",
-  WATER_SUPPLY: "Water Supply",
-  FURNISHED_BED: "Furnished",
-  ATTACHED_BATHROOM: "Attached Bath",
-  SECURITY: "Security",
-  CCTV: "CCTV",
-  LIFT: "Lift",
-  PURIFIER: "Purifier",
+  WIFI: 'Wi-Fi',
+  AC: 'AC',
+  PARKING: 'Parking',
+  LAUNDRY: 'Laundry',
+  GYM: 'Gym',
+  POWER_BACKUP: 'Power Backup',
+  WATER_SUPPLY: 'Water Supply',
+  FURNISHED_BED: 'Furnished',
+  ATTACHED_BATHROOM: 'Attached Bath',
+  SECURITY: 'Security',
+  CCTV: 'CCTV',
+  LIFT: 'Lift',
+  PURIFIER: 'Purifier',
 };
 
 export default function BrowseListingsPage() {
@@ -42,19 +42,19 @@ export default function BrowseListingsPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [loggedIn, setLoggedIn] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  const [search, setSearch] = useState("");
-  const [minRent, setMinRent] = useState("");
-  const [maxRent, setMaxRent] = useState("");
-  const [propertyType, setPropertyType] = useState("");
-  const [bhk, setBhk] = useState("");
-  const [gender, setGender] = useState("");
+  const [search, setSearch] = useState('');
+  const [minRent, setMinRent] = useState('');
+  const [maxRent, setMaxRent] = useState('');
+  const [propertyType, setPropertyType] = useState('');
+  const [bhk, setBhk] = useState('');
+  const [gender, setGender] = useState('');
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState('newest');
   const [showMoreAmenities, setShowMoreAmenities] = useState(false);
 
   useEffect(() => {
@@ -62,13 +62,9 @@ export default function BrowseListingsPage() {
     setLoggedIn(li);
     if (li) {
       api
-        .get("/api/listings/my/saved")
+        .get('/api/listings/my/saved')
         .then((res) => {
-          setSavedIds(
-            (res.data || []).map(
-              (p: any) => p.propertyId || p.Property?.id || p.id,
-            ),
-          );
+          setSavedIds((res.data || []).map((p: any) => p.propertyId || p.Property?.id || p.id));
         })
         .catch(() => {});
     }
@@ -89,7 +85,7 @@ export default function BrowseListingsPage() {
       if (bhk) params.bhk = bhk;
       if (gender) params.gender = gender;
       if (selectedAmenities.length) params.amenities = selectedAmenities;
-      const res = await api.get("/api/listings", { params });
+      const res = await api.get('/api/listings', { params });
       setProperties(res.data.results || []);
       setTotal(res.data.total || 0);
     } catch {
@@ -105,19 +101,17 @@ export default function BrowseListingsPage() {
     setShowMobileFilters(false);
   };
   const clearFilters = () => {
-    setSearch("");
-    setMinRent("");
-    setMaxRent("");
-    setPropertyType("");
-    setBhk("");
-    setGender("");
+    setSearch('');
+    setMinRent('');
+    setMaxRent('');
+    setPropertyType('');
+    setBhk('');
+    setGender('');
     setSelectedAmenities([]);
     setPage(1);
   };
   const toggleAmenity = (key: string) =>
-    setSelectedAmenities((p) =>
-      p.includes(key) ? p.filter((a) => a !== key) : [...p, key],
-    );
+    setSelectedAmenities((p) => (p.includes(key) ? p.filter((a) => a !== key) : [...p, key]));
   const totalPages = Math.ceil(total / 9);
   const visibleAmenities = showMoreAmenities
     ? Object.entries(AMENITY_LABELS)
@@ -144,9 +138,7 @@ export default function BrowseListingsPage() {
         </button>
       </div>
       <div>
-        <p className="text-sm font-medium text-[#061b32] mb-3">
-          Budget (Monthly)
-        </p>
+        <p className="text-sm font-medium text-[#061b32] mb-3">Budget (Monthly)</p>
         <div className="flex gap-2">
           <input
             type="number"
@@ -168,15 +160,15 @@ export default function BrowseListingsPage() {
         <p className="text-sm font-medium text-[#061b32] mb-3">Property Type</p>
         <div className="grid grid-cols-2 gap-2">
           {[
-            { key: "", label: "All" },
-            { key: "APARTMENT", label: "Apartment" },
-            { key: "PG_HOSTEL", label: "PG / Hostel" },
-            { key: "OTHER", label: "Other" },
+            { key: '', label: 'All' },
+            { key: 'APARTMENT', label: 'Apartment' },
+            { key: 'PG_HOSTEL', label: 'PG / Hostel' },
+            { key: 'OTHER', label: 'Other' },
           ].map((t) => (
             <button
               key={t.key}
               onClick={() => setPropertyType(t.key)}
-              className={`rounded-lg border py-2 text-xs font-medium transition-all ${propertyType === t.key ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+              className={`rounded-lg border py-2 text-xs font-medium transition-all ${propertyType === t.key ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`}
             >
               {t.label}
             </button>
@@ -187,16 +179,16 @@ export default function BrowseListingsPage() {
         <p className="text-sm font-medium text-[#061b32] mb-3">BHK</p>
         <div className="flex flex-wrap gap-2">
           {[
-            { key: "", label: "All" },
-            { key: "ONE_RK", label: "1 RK" },
-            { key: "ONE_BHK", label: "1 BHK" },
-            { key: "TWO_BHK", label: "2 BHK" },
-            { key: "THREE_BHK", label: "3+ BHK" },
+            { key: '', label: 'All' },
+            { key: 'ONE_RK', label: '1 RK' },
+            { key: 'ONE_BHK', label: '1 BHK' },
+            { key: 'TWO_BHK', label: '2 BHK' },
+            { key: 'THREE_BHK', label: '3+ BHK' },
           ].map((b) => (
             <button
               key={b.key}
               onClick={() => setBhk(b.key)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${bhk === b.key ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${bhk === b.key ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`}
             >
               {b.label}
             </button>
@@ -221,7 +213,7 @@ export default function BrowseListingsPage() {
             onClick={() => setShowMoreAmenities(!showMoreAmenities)}
             className="text-xs text-[#9fdbda] font-medium hover:opacity-80 flex items-center gap-1"
           >
-            {showMoreAmenities ? "Show Less" : "Show More"}
+            {showMoreAmenities ? 'Show Less' : 'Show More'}
             <svg
               width="12"
               height="12"
@@ -230,11 +222,7 @@ export default function BrowseListingsPage() {
               stroke="currentColor"
               strokeWidth="2"
             >
-              <polyline
-                points={
-                  showMoreAmenities ? "18 15 12 9 6 15" : "6 9 12 15 18 9"
-                }
-              />
+              <polyline points={showMoreAmenities ? '18 15 12 9 6 15' : '6 9 12 15 18 9'} />
             </svg>
           </button>
         </div>
@@ -243,14 +231,14 @@ export default function BrowseListingsPage() {
         <p className="text-sm font-medium text-[#061b32] mb-3">Preferred For</p>
         <div className="flex gap-2">
           {[
-            { key: "", label: "Anyone" },
-            { key: "MALE", label: "Male" },
-            { key: "FEMALE", label: "Female" },
+            { key: '', label: 'Anyone' },
+            { key: 'MALE', label: 'Male' },
+            { key: 'FEMALE', label: 'Female' },
           ].map((g) => (
             <button
               key={g.key}
               onClick={() => setGender(g.key)}
-              className={`flex-1 rounded-lg border py-2 text-xs font-medium transition-all ${gender === g.key ? "bg-[#061b32] text-white border-[#061b32]" : "bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]"}`}
+              className={`flex-1 rounded-lg border py-2 text-xs font-medium transition-all ${gender === g.key ? 'bg-[#061b32] text-white border-[#061b32]' : 'bg-white text-[#061b32] border-[#e2e8f0] hover:border-[#9fdbda]'}`}
             >
               {g.label}
             </button>
@@ -288,7 +276,7 @@ export default function BrowseListingsPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && applyFilters()}
+              onKeyDown={(e) => e.key === 'Enter' && applyFilters()}
               placeholder="Search location..."
               className="text-sm text-[#061b32] placeholder:text-[#061b32]/30 focus:outline-none w-full bg-transparent"
             />
@@ -299,7 +287,7 @@ export default function BrowseListingsPage() {
               type="number"
               value={minRent}
               onChange={(e) => setMinRent(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && applyFilters()}
+              onKeyDown={(e) => e.key === 'Enter' && applyFilters()}
               placeholder="Min"
               className="w-14 text-sm text-[#061b32] focus:outline-none bg-transparent"
             />
@@ -308,7 +296,7 @@ export default function BrowseListingsPage() {
               type="number"
               value={maxRent}
               onChange={(e) => setMaxRent(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && applyFilters()}
+              onKeyDown={(e) => e.key === 'Enter' && applyFilters()}
               placeholder="Max"
               className="w-14 text-sm text-[#061b32] focus:outline-none bg-transparent"
             />
@@ -371,14 +359,11 @@ export default function BrowseListingsPage() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-5">
             <p className="text-sm text-[#061b32]">
-              <span className="font-bold text-[#9fdbda]">{total}</span>{" "}
-              properties found
+              <span className="font-bold text-[#9fdbda]">{total}</span> properties found
             </p>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#061b32]/50 hidden sm:block">
-                  Sort by:
-                </span>
+                <span className="text-xs text-[#061b32]/50 hidden sm:block">Sort by:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -391,8 +376,8 @@ export default function BrowseListingsPage() {
               </div>
               <div className="flex items-center gap-1 rounded-lg border border-[#e2e8f0] p-1">
                 <button
-                  onClick={() => setViewMode("grid")}
-                  className={`rounded p-1.5 ${viewMode === "grid" ? "bg-[#061b32] text-white" : "text-[#061b32]/40"}`}
+                  onClick={() => setViewMode('grid')}
+                  className={`rounded p-1.5 ${viewMode === 'grid' ? 'bg-[#061b32] text-white' : 'text-[#061b32]/40'}`}
                 >
                   <svg
                     width="14"
@@ -409,8 +394,8 @@ export default function BrowseListingsPage() {
                   </svg>
                 </button>
                 <button
-                  onClick={() => setViewMode("list")}
-                  className={`rounded p-1.5 ${viewMode === "list" ? "bg-[#061b32] text-white" : "text-[#061b32]/40"}`}
+                  onClick={() => setViewMode('list')}
+                  className={`rounded p-1.5 ${viewMode === 'list' ? 'bg-[#061b32] text-white' : 'text-[#061b32]/40'}`}
                 >
                   <svg
                     width="14"
@@ -463,12 +448,8 @@ export default function BrowseListingsPage() {
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
-              <p className="text-lg font-semibold text-[#061b32]">
-                No properties found
-              </p>
-              <p className="mt-1 text-sm text-[#061b32]/50">
-                Try adjusting your filters
-              </p>
+              <p className="text-lg font-semibold text-[#061b32]">No properties found</p>
+              <p className="mt-1 text-sm text-[#061b32]/50">Try adjusting your filters</p>
               <button
                 onClick={clearFilters}
                 className="mt-4 rounded-xl bg-[#061b32] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90"
@@ -478,7 +459,7 @@ export default function BrowseListingsPage() {
             </div>
           )}
 
-          {!loading && properties.length > 0 && viewMode === "grid" && (
+          {!loading && properties.length > 0 && viewMode === 'grid' && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {properties.map((p) => (
                 <Link
@@ -488,11 +469,7 @@ export default function BrowseListingsPage() {
                 >
                   <div className="relative h-48 bg-[#f0f7f7]">
                     {p.images?.length > 0 ? (
-                      <img
-                        src={p.images[0]}
-                        alt={p.title}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[#061b32]/20">
                         <svg
@@ -510,9 +487,9 @@ export default function BrowseListingsPage() {
                       </div>
                     )}
                     <div
-                      className={`absolute top-3 left-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${p.verificationStatus === "VERIFIED" ? "bg-[#9fdbda] text-[#061b32]" : p.verificationStatus === "PENDING" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-600"}`}
+                      className={`absolute top-3 left-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${p.verificationStatus === 'VERIFIED' ? 'bg-[#9fdbda] text-[#061b32]' : p.verificationStatus === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-600'}`}
                     >
-                      {p.verificationStatus === "VERIFIED" ? (
+                      {p.verificationStatus === 'VERIFIED' ? (
                         <>
                           <svg
                             width="10"
@@ -523,29 +500,27 @@ export default function BrowseListingsPage() {
                             strokeWidth="3"
                           >
                             <polyline points="20 6 9 17 4 12" />
-                          </svg>{" "}
+                          </svg>{' '}
                           Verified
                         </>
-                      ) : p.verificationStatus === "PENDING" ? (
-                        "Pending"
+                      ) : p.verificationStatus === 'PENDING' ? (
+                        'Pending'
                       ) : (
-                        "Rejected"
+                        'Rejected'
                       )}
                     </div>
                     <button
-                      className={`absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm ${savedIds.includes(p.id) ? "text-red-400" : "text-[#061b32]/40 hover:text-red-400"}`}
+                      className={`absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm ${savedIds.includes(p.id) ? 'text-red-400' : 'text-[#061b32]/40 hover:text-red-400'}`}
                       onClick={async (e) => {
                         e.preventDefault();
                         if (!loggedIn) {
-                          window.location.href = "/login";
+                          window.location.href = '/login';
                           return;
                         }
                         try {
                           if (savedIds.includes(p.id)) {
                             await api.delete(`/api/listings/${p.id}/save`);
-                            setSavedIds((prev) =>
-                              prev.filter((id) => id !== p.id),
-                            );
+                            setSavedIds((prev) => prev.filter((id) => id !== p.id));
                           } else {
                             await api.post(`/api/listings/${p.id}/save`);
                             setSavedIds((prev) => [...prev, p.id]);
@@ -557,7 +532,7 @@ export default function BrowseListingsPage() {
                         width="15"
                         height="15"
                         viewBox="0 0 24 24"
-                        fill={savedIds.includes(p.id) ? "currentColor" : "none"}
+                        fill={savedIds.includes(p.id) ? 'currentColor' : 'none'}
                         stroke="currentColor"
                         strokeWidth="2"
                       >
@@ -581,17 +556,14 @@ export default function BrowseListingsPage() {
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                         <circle cx="12" cy="10" r="3" />
                       </svg>
-                      {p.locality ? `${p.locality}, ` : ""}
+                      {p.locality ? `${p.locality}, ` : ''}
                       {p.city}
                     </p>
                     <div className="mt-3 flex items-end justify-between">
                       <div>
                         <p className="text-base font-bold text-[#061b32]">
                           ₹{p.rent.toLocaleString()}
-                          <span className="text-xs font-normal text-[#061b32]/50">
-                            {" "}
-                            / month
-                          </span>
+                          <span className="text-xs font-normal text-[#061b32]/50"> / month</span>
                         </p>
                         <p className="text-xs text-[#061b32]/40">
                           Deposit: ₹{p.deposit.toLocaleString()}
@@ -620,9 +592,7 @@ export default function BrowseListingsPage() {
                     )}
                     {p.genderPreference && (
                       <p className="mt-2 text-xs text-[#061b32]/40">
-                        {p.genderPreference === "MALE"
-                          ? "👨 Boys Only"
-                          : "👩 Girls Only"}
+                        {p.genderPreference === 'MALE' ? '👨 Boys Only' : '👩 Girls Only'}
                       </p>
                     )}
                   </div>
@@ -631,7 +601,7 @@ export default function BrowseListingsPage() {
             </div>
           )}
 
-          {!loading && properties.length > 0 && viewMode === "list" && (
+          {!loading && properties.length > 0 && viewMode === 'list' && (
             <div className="space-y-4">
               {properties.map((p) => (
                 <Link
@@ -641,11 +611,7 @@ export default function BrowseListingsPage() {
                 >
                   <div className="relative w-32 sm:w-48 shrink-0 bg-[#f0f7f7]">
                     {p.images?.length > 0 ? (
-                      <img
-                        src={p.images[0]}
-                        alt={p.title}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[#061b32]/20">
                         <svg
@@ -661,11 +627,9 @@ export default function BrowseListingsPage() {
                       </div>
                     )}
                     <div
-                      className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-semibold ${p.verificationStatus === "VERIFIED" ? "bg-[#9fdbda] text-[#061b32]" : "bg-yellow-100 text-yellow-700"}`}
+                      className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-semibold ${p.verificationStatus === 'VERIFIED' ? 'bg-[#9fdbda] text-[#061b32]' : 'bg-yellow-100 text-yellow-700'}`}
                     >
-                      {p.verificationStatus === "VERIFIED"
-                        ? "✓ Verified"
-                        : "⏳ Pending"}
+                      {p.verificationStatus === 'VERIFIED' ? '✓ Verified' : '⏳ Pending'}
                     </div>
                   </div>
                   <div className="flex-1 p-4 min-w-0">
@@ -675,16 +639,14 @@ export default function BrowseListingsPage() {
                           {p.title}
                         </h3>
                         <p className="mt-0.5 text-xs text-[#061b32]/50 truncate">
-                          {p.locality ? `${p.locality}, ` : ""}
+                          {p.locality ? `${p.locality}, ` : ''}
                           {p.city}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-base font-bold text-[#061b32]">
                           ₹{p.rent.toLocaleString()}
-                          <span className="text-xs font-normal text-[#061b32]/50">
-                            /mo
-                          </span>
+                          <span className="text-xs font-normal text-[#061b32]/50">/mo</span>
                         </p>
                         <p className="text-xs text-[#061b32]/40">
                           ₹{p.deposit.toLocaleString()} deposit
@@ -735,7 +697,7 @@ export default function BrowseListingsPage() {
                 <button
                   key={i + 1}
                   onClick={() => setPage(i + 1)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-medium ${page === i + 1 ? "bg-[#061b32] text-white" : "border border-[#e2e8f0] text-[#061b32]"}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-medium ${page === i + 1 ? 'bg-[#061b32] text-white' : 'border border-[#e2e8f0] text-[#061b32]'}`}
                 >
                   {i + 1}
                 </button>
@@ -771,10 +733,7 @@ export default function BrowseListingsPage() {
           <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-6">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-[#061b32]">Filters</h2>
-              <button
-                onClick={() => setShowMobileFilters(false)}
-                className="text-[#061b32]/40"
-              >
+              <button onClick={() => setShowMobileFilters(false)} className="text-[#061b32]/40">
                 <svg
                   width="20"
                   height="20"

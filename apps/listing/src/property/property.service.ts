@@ -1,20 +1,11 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
-import { UploadService } from "../upload/upload.service";
-import { KafkaProducer } from "../kafka/kafka.producer";
-import {
-  CreatePropertyDto,
-  UpdatePropertyDto,
-  FilterPropertiesDto,
-} from "./property.dto";
-import { v4 as uuidv4 } from "uuid";
-import axios from "axios";
-import { Prisma, PropertyVerificationStatus } from "../prisma/generated";
+import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { UploadService } from '../upload/upload.service';
+import { KafkaProducer } from '../kafka/kafka.producer';
+import { CreatePropertyDto, UpdatePropertyDto, FilterPropertiesDto } from './property.dto';
+import { v4 as uuidv4 } from 'uuid';
+import axios from 'axios';
+import { Prisma, PropertyVerificationStatus } from '../prisma/generated';
 
 @Injectable()
 export class PropertyService {
@@ -35,16 +26,11 @@ export class PropertyService {
   ) {
     const propertyId = uuidv4();
 
-    const imageUrls = await Promise.all(
-      photos.map((f) => this.upload.uploadPhoto(f, propertyId)),
-    );
+    const imageUrls = await Promise.all(photos.map((f) => this.upload.uploadPhoto(f, propertyId)));
 
     let ownershipProofKey: string | undefined;
     if (proofFile) {
-      ownershipProofKey = await this.upload.uploadOwnershipProof(
-        proofFile,
-        propertyId,
-      );
+      ownershipProofKey = await this.upload.uploadOwnershipProof(proofFile, propertyId);
     }
 
     const property = await this.prisma.property.create({
@@ -85,7 +71,7 @@ export class PropertyService {
       },
     });
 
-    await this.kafka.emit("property.created", {
+    await this.kafka.emit('property.created', {
       propertyId: property.id,
       ownerId,
       ownerEmail,
@@ -139,8 +125,7 @@ export class PropertyService {
     const where: any = {
       verificationStatus: PropertyVerificationStatus.VERIFIED,
       isAvailable: true,
-      ...(minRent &&
-        maxRent && { rent: { gte: Number(minRent), lte: Number(maxRent) } }),
+      ...(minRent && maxRent && { rent: { gte: Number(minRent), lte: Number(maxRent) } }),
       ...(minRent && !maxRent && { rent: { gte: Number(minRent) } }),
       ...(maxRent && !minRent && { rent: { lte: Number(maxRent) } }),
       ...(gender && { genderPreference: gender }),
@@ -149,7 +134,7 @@ export class PropertyService {
     };
 
     if (search) {
-      const cleanSearch = search.replace(/^near\s+/i, "").trim();
+      const cleanSearch = search.replace(/^near\s+/i, '').trim();
       const searchTerm = `%${cleanSearch}%`;
 
       const textResults = await this.prisma.$queryRaw<{ id: string }[]>`
@@ -177,8 +162,7 @@ export class PropertyService {
           `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(cleanSearch)}&key=${googleKey}&region=in`,
         );
         if (geoRes.data.results?.length > 0) {
-          const { lat: gLat, lng: gLng } =
-            geoRes.data.results[0].geometry.location;
+          const { lat: gLat, lng: gLng } = geoRes.data.results[0].geometry.location;
           const radiusKm = 5;
           const geoResults = await this.prisma.$queryRaw<{ id: string }[]>`
             SELECT id FROM "Property"
@@ -193,17 +177,13 @@ export class PropertyService {
             ) <= ${radiusKm}
           `;
           geoIds = geoResults.map((r: any) => r.id);
-          this.logger.log(
-            `Geocoded "${cleanSearch}" to ${gLat},${gLng} - ${geoIds.length} nearby`,
-          );
+          this.logger.log(`Geocoded "${cleanSearch}" to ${gLat},${gLng} - ${geoIds.length} nearby`);
         }
       } catch (e: any) {
         this.logger.warn(`Geocoding failed: ${e.message}`);
       }
 
-      const allIds = [
-        ...new Set([...textResults.map((r: any) => r.id), ...geoIds]),
-      ];
+      const allIds = [...new Set([...textResults.map((r: any) => r.id), ...geoIds])];
       where.id = allIds.length > 0 ? { in: allIds } : { in: [] };
     }
 
@@ -212,7 +192,7 @@ export class PropertyService {
         where,
         skip: offset,
         take: limitNum,
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: 'desc' },
         include: { PropertyStats: true },
       }),
       this.prisma.property.count({ where }),
@@ -227,7 +207,7 @@ export class PropertyService {
       include: { PropertyStats: true },
     });
 
-    if (!property) throw new NotFoundException("Property not found");
+    if (!property) throw new NotFoundException('Property not found');
 
     await this.prisma.propertyStats.update({
       where: { propertyId },
@@ -242,7 +222,7 @@ export class PropertyService {
       where: { id: propertyId },
     });
 
-    if (!property) throw new NotFoundException("Property not found");
+    if (!property) throw new NotFoundException('Property not found');
 
     const minRent = Math.floor(property.rent * 0.7);
     const maxRent = Math.ceil(property.rent * 1.3);
@@ -257,7 +237,7 @@ export class PropertyService {
         isAvailable: true,
       },
       take: 4,
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -266,9 +246,8 @@ export class PropertyService {
       where: { id: propertyId },
     });
 
-    if (!property) throw new NotFoundException("Property not found");
-    if (property.ownerId !== userId)
-      throw new ForbiddenException("Not your property");
+    if (!property) throw new NotFoundException('Property not found');
+    if (property.ownerId !== userId) throw new ForbiddenException('Not your property');
 
     const data: Prisma.PropertyUpdateInput = {
       ...(dto.title && { title: dto.title }),
@@ -297,9 +276,8 @@ export class PropertyService {
       where: { id: propertyId },
     });
 
-    if (!property) throw new NotFoundException("Property not found");
-    if (property.ownerId !== userId)
-      throw new ForbiddenException("Not your property");
+    if (!property) throw new NotFoundException('Property not found');
+    if (property.ownerId !== userId) throw new ForbiddenException('Not your property');
 
     await this.prisma.property.delete({ where: { id: propertyId } });
     return { deleted: true };
@@ -309,7 +287,7 @@ export class PropertyService {
     return this.prisma.property.findMany({
       where: { ownerId },
       include: { PropertyStats: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
@@ -322,15 +300,12 @@ export class PropertyService {
       where: { id: propertyId },
       data: {
         verificationStatus: status,
-        verifiedAt:
-          status === PropertyVerificationStatus.VERIFIED ? new Date() : null,
+        verifiedAt: status === PropertyVerificationStatus.VERIFIED ? new Date() : null,
       },
     });
 
     const topic =
-      status === PropertyVerificationStatus.VERIFIED
-        ? "property.approved"
-        : "property.rejected";
+      status === PropertyVerificationStatus.VERIFIED ? 'property.approved' : 'property.rejected';
 
     await this.kafka.emit(topic, {
       propertyId,
@@ -344,7 +319,7 @@ export class PropertyService {
     const results = await this.prisma.property.findMany({
       where: { verificationStatus: PropertyVerificationStatus.PENDING },
       include: { PropertyStats: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
     });
     return { results, total: results.length, page: 1, limit: 100 };
   }

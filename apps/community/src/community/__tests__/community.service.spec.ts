@@ -1,9 +1,9 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { CommunityService } from "../community.service";
-import { PrismaService } from "../../prisma/prisma.service";
-import { KafkaProducer } from "../../kafka/kafka.producer";
-import { ConflictException, NotFoundException } from "@nestjs/common";
-import { CommunityType, RequestStatus } from "../../prisma/generated";
+import { Test, TestingModule } from '@nestjs/testing';
+import { CommunityService } from '../community.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaProducer } from '../../kafka/kafka.producer';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { CommunityType, RequestStatus } from '../../prisma/generated';
 
 const mockPrisma = {
   community: {
@@ -28,26 +28,26 @@ const mockPrisma = {
 const mockKafka = { emit: jest.fn().mockResolvedValue(undefined) };
 
 const mockCommunity = {
-  id: "comm-1",
-  name: "COEP",
+  id: 'comm-1',
+  name: 'COEP',
   type: CommunityType.COLLEGE,
-  city: "Pune",
+  city: 'Pune',
   createdAt: new Date(),
   updatedAt: new Date(),
 };
 
 const mockRequest = {
-  id: "req-1",
-  requestedById: "user-1",
-  communityName: "COEP",
+  id: 'req-1',
+  requestedById: 'user-1',
+  communityName: 'COEP',
   type: CommunityType.COLLEGE,
-  city: "Pune",
+  city: 'Pune',
   status: RequestStatus.PENDING,
   createdAt: new Date(),
   updatedAt: new Date(),
 };
 
-describe("CommunityService", () => {
+describe('CommunityService', () => {
   let service: CommunityService;
 
   beforeEach(async () => {
@@ -63,111 +63,105 @@ describe("CommunityService", () => {
     jest.clearAllMocks();
   });
 
-  describe("search", () => {
-    it("should return communities and showRequestButton false when exact match exists", async () => {
+  describe('search', () => {
+    it('should return communities and showRequestButton false when exact match exists', async () => {
       mockPrisma.community.findMany.mockResolvedValue([mockCommunity]);
-      const result = await service.search("COEP");
+      const result = await service.search('COEP');
       expect(result.communities).toHaveLength(1);
       expect(result.showRequestButton).toBe(false);
     });
 
-    it("should return showRequestButton true when no exact match", async () => {
+    it('should return showRequestButton true when no exact match', async () => {
       mockPrisma.community.findMany.mockResolvedValue([]);
-      const result = await service.search("XYZ");
+      const result = await service.search('XYZ');
       expect(result.showRequestButton).toBe(true);
     });
   });
 
-  describe("requestCommunity", () => {
-    it("should create a request and emit kafka event", async () => {
+  describe('requestCommunity', () => {
+    it('should create a request and emit kafka event', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(null);
       mockPrisma.communityRequest.findUnique.mockResolvedValue(null);
       mockPrisma.communityRequest.create.mockResolvedValue(mockRequest);
 
       const result = await service.requestCommunity(
-        { communityName: "COEP", type: CommunityType.COLLEGE, city: "Pune" },
-        "user-1",
-        "user@test.com",
+        { communityName: 'COEP', type: CommunityType.COLLEGE, city: 'Pune' },
+        'user-1',
+        'user@test.com',
       );
 
-      expect(result.message).toBe("Request submitted successfully.");
+      expect(result.message).toBe('Request submitted successfully.');
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "community.requested",
+        'community.requested',
         expect.objectContaining({
-          communityName: "COEP",
+          communityName: 'COEP',
         }),
       );
     });
 
-    it("should throw ConflictException if community already exists", async () => {
+    it('should throw ConflictException if community already exists', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(mockCommunity);
       await expect(
         service.requestCommunity(
-          { communityName: "COEP", type: CommunityType.COLLEGE, city: "Pune" },
-          "user-1",
-          "user@test.com",
+          { communityName: 'COEP', type: CommunityType.COLLEGE, city: 'Pune' },
+          'user-1',
+          'user@test.com',
         ),
       ).rejects.toThrow(ConflictException);
     });
 
-    it("should throw ConflictException if request already pending", async () => {
+    it('should throw ConflictException if request already pending', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(null);
       mockPrisma.communityRequest.findUnique.mockResolvedValue(mockRequest);
       await expect(
         service.requestCommunity(
-          { communityName: "COEP", type: CommunityType.COLLEGE, city: "Pune" },
-          "user-1",
-          "user@test.com",
+          { communityName: 'COEP', type: CommunityType.COLLEGE, city: 'Pune' },
+          'user-1',
+          'user@test.com',
         ),
       ).rejects.toThrow(ConflictException);
     });
   });
 
-  describe("join", () => {
-    it("should join a community successfully", async () => {
+  describe('join', () => {
+    it('should join a community successfully', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(mockCommunity);
       mockPrisma.communityMember.findUnique.mockResolvedValue(null);
-      mockPrisma.communityMember.create.mockResolvedValue({ id: "mem-1" });
+      mockPrisma.communityMember.create.mockResolvedValue({ id: 'mem-1' });
 
-      const result = await service.join("comm-1", "user-1");
-      expect(result.message).toBe("Joined successfully.");
+      const result = await service.join('comm-1', 'user-1');
+      expect(result.message).toBe('Joined successfully.');
     });
 
-    it("should throw NotFoundException if community not found", async () => {
+    it('should throw NotFoundException if community not found', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(null);
-      await expect(service.join("bad-id", "user-1")).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.join('bad-id', 'user-1')).rejects.toThrow(NotFoundException);
     });
 
-    it("should throw ConflictException if already a member", async () => {
+    it('should throw ConflictException if already a member', async () => {
       mockPrisma.community.findUnique.mockResolvedValue(mockCommunity);
-      mockPrisma.communityMember.findUnique.mockResolvedValue({ id: "mem-1" });
-      await expect(service.join("comm-1", "user-1")).rejects.toThrow(
-        ConflictException,
-      );
+      mockPrisma.communityMember.findUnique.mockResolvedValue({ id: 'mem-1' });
+      await expect(service.join('comm-1', 'user-1')).rejects.toThrow(ConflictException);
     });
   });
 
-  describe("leave", () => {
-    it("should leave a community successfully", async () => {
-      mockPrisma.communityMember.findUnique.mockResolvedValue({ id: "mem-1" });
+  describe('leave', () => {
+    it('should leave a community successfully', async () => {
+      mockPrisma.communityMember.findUnique.mockResolvedValue({ id: 'mem-1' });
       mockPrisma.communityMember.delete.mockResolvedValue({});
 
-      const result = await service.leave("comm-1", "user-1");
-      expect(result.message).toBe("Left community successfully.");
+      const result = await service.leave('comm-1', 'user-1');
+      expect(result.message).toBe('Left community successfully.');
     });
 
-    it("should throw NotFoundException if not a member", async () => {
+    it('should throw NotFoundException if not a member', async () => {
       mockPrisma.communityMember.findUnique.mockResolvedValue(null);
-      await expect(service.leave("comm-1", "user-1")).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.leave('comm-1', 'user-1')).rejects.toThrow(NotFoundException);
     });
   });
 
-  describe("updateRequestStatus", () => {
-    it("should approve request, create community and emit kafka event", async () => {
+  describe('updateRequestStatus', () => {
+    it('should approve request, create community and emit kafka event', async () => {
       mockPrisma.communityRequest.findUnique.mockResolvedValue(mockRequest);
       mockPrisma.communityRequest.update.mockResolvedValue({
         ...mockRequest,
@@ -175,40 +169,40 @@ describe("CommunityService", () => {
       });
       mockPrisma.community.create.mockResolvedValue(mockCommunity);
 
-      await service.updateRequestStatus("req-1", RequestStatus.APPROVED);
+      await service.updateRequestStatus('req-1', RequestStatus.APPROVED);
 
       expect(mockPrisma.community.create).toHaveBeenCalled();
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "community.approved",
+        'community.approved',
         expect.objectContaining({
-          requestId: "req-1",
+          requestId: 'req-1',
         }),
       );
     });
 
-    it("should reject request and emit kafka event", async () => {
+    it('should reject request and emit kafka event', async () => {
       mockPrisma.communityRequest.findUnique.mockResolvedValue(mockRequest);
       mockPrisma.communityRequest.update.mockResolvedValue({
         ...mockRequest,
         status: RequestStatus.REJECTED,
       });
 
-      await service.updateRequestStatus("req-1", RequestStatus.REJECTED);
+      await service.updateRequestStatus('req-1', RequestStatus.REJECTED);
 
       expect(mockPrisma.community.create).not.toHaveBeenCalled();
       expect(mockKafka.emit).toHaveBeenCalledWith(
-        "community.rejected",
+        'community.rejected',
         expect.objectContaining({
-          requestId: "req-1",
+          requestId: 'req-1',
         }),
       );
     });
 
-    it("should throw NotFoundException if request not found", async () => {
+    it('should throw NotFoundException if request not found', async () => {
       mockPrisma.communityRequest.findUnique.mockResolvedValue(null);
-      await expect(
-        service.updateRequestStatus("bad-id", RequestStatus.APPROVED),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.updateRequestStatus('bad-id', RequestStatus.APPROVED)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

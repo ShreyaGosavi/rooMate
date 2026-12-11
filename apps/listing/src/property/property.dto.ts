@@ -1,14 +1,6 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsNumber,
-  IsEnum,
-  IsOptional,
-  IsArray,
-  Min,
-} from "class-validator";
-import { Type } from "class-transformer";
-import { AmenityType, BHK, Gender, PropertyType } from "../prisma/generated";
+import { IsString, IsNotEmpty, IsNumber, IsEnum, IsOptional, IsArray, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { AmenityType, BHK, Gender, PropertyType } from '../prisma/generated';
 
 export class CreatePropertyDto {
   @IsString()
@@ -229,10 +221,6 @@ export function parseCreateDto(raw: any): CreatePropertyDto {
       : raw.suitableFitFor
         ? [raw.suitableFitFor]
         : [],
-    amenities: Array.isArray(raw.amenities)
-      ? raw.amenities
-      : raw.amenities
-        ? [raw.amenities]
-        : [],
+    amenities: Array.isArray(raw.amenities) ? raw.amenities : raw.amenities ? [raw.amenities] : [],
   };
 }

@@ -53,4 +53,4 @@ Being straightforward about what isn't handled yet:
 
 ---
 
-*See also: [Architecture](architecture.md) · [Deployment](deployment.md)*
+_See also: [Architecture](architecture.md) · [Deployment](deployment.md)_

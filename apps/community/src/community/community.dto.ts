@@ -1,12 +1,5 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsEnum,
-  IsOptional,
-  IsEmail,
-  IsUrl,
-} from "class-validator";
-import { CommunityType } from "../prisma/generated";
+import { IsString, IsNotEmpty, IsEnum, IsOptional, IsEmail, IsUrl } from 'class-validator';
+import { CommunityType } from '../prisma/generated';
 
 export class RequestCommunityDto {
   @IsString()
@@ -34,6 +27,6 @@ export class RequestCommunityDto {
 }
 
 export class UpdateRequestStatusDto {
-  @IsEnum(["APPROVED", "REJECTED"])
-  status: "APPROVED" | "REJECTED";
+  @IsEnum(['APPROVED', 'REJECTED'])
+  status: 'APPROVED' | 'REJECTED';
 }

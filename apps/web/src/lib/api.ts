@@ -1,11 +1,11 @@
-import axios from "axios";
-import { showToast } from "@/components/ui/toast";
+import axios from 'axios';
+import { showToast } from '@/components/ui/toast';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3007";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3007';
 const api = axios.create({ baseURL: BASE_URL });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
+  const token = localStorage.getItem('accessToken');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -37,13 +37,13 @@ api.interceptors.response.use(
 
       originalRequest._retry = true;
       isRefreshing = true;
-      const refreshToken = localStorage.getItem("refreshToken");
+      const refreshToken = localStorage.getItem('refreshToken');
 
       if (!refreshToken) {
         isRefreshing = false;
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        window.location.href = "/login";
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/login';
         return Promise.reject(error);
       }
 
@@ -52,18 +52,17 @@ api.interceptors.response.use(
           refreshToken,
         });
         const { accessToken, refreshToken: newRefreshToken } = res.data;
-        localStorage.setItem("accessToken", accessToken);
-        if (newRefreshToken)
-          localStorage.setItem("refreshToken", newRefreshToken);
+        localStorage.setItem('accessToken', accessToken);
+        if (newRefreshToken) localStorage.setItem('refreshToken', newRefreshToken);
         api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
         processQueue(null, accessToken);
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        window.location.href = "/login";
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/login';
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
@@ -73,12 +72,10 @@ api.interceptors.response.use(
     // Show toast for server errors (5xx) and bad requests (4xx) except 401
     if (error.response?.status >= 400 && error.response?.status !== 401) {
       const msg = error.response?.data?.message;
-      const text = Array.isArray(msg)
-        ? msg[0]
-        : (msg ?? "Something went wrong");
+      const text = Array.isArray(msg) ? msg[0] : (msg ?? 'Something went wrong');
       showToast(text);
     } else if (!error.response) {
-      showToast("Network error — check your connection");
+      showToast('Network error — check your connection');
     }
 
     return Promise.reject(error);

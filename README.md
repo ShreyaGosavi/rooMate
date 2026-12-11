@@ -114,41 +114,41 @@ flowchart TB
 - **Cloudflare in front of `api.roomate.site`** — handles DNS and proxies traffic to the EC2 instance, adding SSL and a layer of protection in front of the backend, rather than exposing the instance's raw IP.
 - **Nginx as reverse proxy on EC2** — sits behind Cloudflare and routes incoming requests to the Gateway service before they reach the Dockerized services.
 
-> 📌 *A full architecture walkthrough with the reasoning behind each decision is in [`docs/architecture.md`](./docs/architecture.md).*
+> 📌 _A full architecture walkthrough with the reasoning behind each decision is in [`docs/architecture.md`](./docs/architecture.md)._
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Frontend** | Next.js, React, Tailwind CSS — deployed on Vercel |
-| **Backend** | NestJS (Node.js/TypeScript), 8 microservices |
-| **Databases** | PostgreSQL (AWS RDS) · MongoDB (Atlas) |
-| **Cache** | Redis (Upstash) |
-| **Messaging** | Kafka (Confluent Cloud) |
-| **Email** | SendGrid |
-| **ORM** | Prisma (Postgres services) |
-| **Infra** | Docker, Docker Compose, AWS EC2, Nginx (reverse proxy), Cloudflare (DNS + proxy) |
-| **CI/CD** | GitHub Actions |
-| **Auth** | JWT (access + refresh tokens) |
+| Layer         | Technology                                                                       |
+| ------------- | -------------------------------------------------------------------------------- |
+| **Frontend**  | Next.js, React, Tailwind CSS — deployed on Vercel                                |
+| **Backend**   | NestJS (Node.js/TypeScript), 8 microservices                                     |
+| **Databases** | PostgreSQL (AWS RDS) · MongoDB (Atlas)                                           |
+| **Cache**     | Redis (Upstash)                                                                  |
+| **Messaging** | Kafka (Confluent Cloud)                                                          |
+| **Email**     | SendGrid                                                                         |
+| **ORM**       | Prisma (Postgres services)                                                       |
+| **Infra**     | Docker, Docker Compose, AWS EC2, Nginx (reverse proxy), Cloudflare (DNS + proxy) |
+| **CI/CD**     | GitHub Actions                                                                   |
+| **Auth**      | JWT (access + refresh tokens)                                                    |
 
-*(Full breakdown with reasoning for each choice in [`docs/tech-stack.md`](./docs/tech-stack.md).)*
+_(Full breakdown with reasoning for each choice in [`docs/tech-stack.md`](./docs/tech-stack.md).)_
 
 ---
 
 ## Services
 
-| Service | Responsibility | Database | Docs |
-|---|---|---|---|
-| **Gateway** | Single entry point, routing, CORS, auth guard | — | [→](./docs/services/gateway.md) |
-| **Auth** | Signup, login, JWT, email verification | PostgreSQL (`auth_db`) | [→](./docs/services/auth.md) |
-| **Listing** | Property CRUD, search, filters | PostgreSQL (`listing_db`) | [→](./docs/services/listing.md) |
-| **Community** | Roommate communities, requests | PostgreSQL (`community_db`) | [→](./docs/services/community.md) |
-| **Admin** | Approve/reject listings & communities | — (BFF over other services) | [→](./docs/services/admin.md) |
-| **Chat** | Real-time messaging (WebSocket) | MongoDB | [→](./docs/services/chat.md) |
-| **Notification** | In-app notification feed | MongoDB | [→](./docs/services/notification.md) |
-| **Email** | Transactional emails via SendGrid, Kafka consumer | — | [→](./docs/services/email.md) |
+| Service          | Responsibility                                    | Database                    | Docs                                 |
+| ---------------- | ------------------------------------------------- | --------------------------- | ------------------------------------ |
+| **Gateway**      | Single entry point, routing, CORS, auth guard     | —                           | [→](./docs/services/gateway.md)      |
+| **Auth**         | Signup, login, JWT, email verification            | PostgreSQL (`auth_db`)      | [→](./docs/services/auth.md)         |
+| **Listing**      | Property CRUD, search, filters                    | PostgreSQL (`listing_db`)   | [→](./docs/services/listing.md)      |
+| **Community**    | Roommate communities, requests                    | PostgreSQL (`community_db`) | [→](./docs/services/community.md)    |
+| **Admin**        | Approve/reject listings & communities             | — (BFF over other services) | [→](./docs/services/admin.md)        |
+| **Chat**         | Real-time messaging (WebSocket)                   | MongoDB                     | [→](./docs/services/chat.md)         |
+| **Notification** | In-app notification feed                          | MongoDB                     | [→](./docs/services/notification.md) |
+| **Email**        | Transactional emails via SendGrid, Kafka consumer | —                           | [→](./docs/services/email.md)        |
 
 Each service doc includes: role & responsibilities, API reference (Swagger), ER diagram (where applicable), sequence diagram for its key flow, and test coverage.
 
@@ -186,7 +186,7 @@ npm run dev
 
 RooMate's services are covered by **137 tests** across unit and integration suites, run automatically in CI on every pull request via GitHub Actions.
 
-*(See [`docs/services/`](./docs/services/) for the per-service breakdown of test counts and coverage.)*
+_(See [`docs/services/`](./docs/services/) for the per-service breakdown of test counts and coverage.)_
 
 ---
 
@@ -202,23 +202,23 @@ Full deployment architecture, environment setup, and the real challenges faced r
 
 ## Documentation
 
-| Doc | What it covers |
-|---|---|
-| [Problem Statement](./docs/problem-statement.md) | The original problem RooMate set out to solve, and who it's for |
-| [Architecture](./docs/architecture.md) | High-level system design & reasoning |
-| [Tech Stack](./docs/tech-stack.md) | Every technology used & why |
-| [Service docs](./docs/services/) | Per-service deep dive, ER diagrams, sequence diagrams, Swagger |
-| [Design](./docs/design.md) | Branding, naming, UI/UX system |
-| [Deployment](./docs/deployment.md) | Infra setup, environments, how to deploy |
+| Doc                                                      | What it covers                                                                                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [Problem Statement](./docs/problem-statement.md)         | The original problem RooMate set out to solve, and who it's for                                                                  |
+| [Architecture](./docs/architecture.md)                   | High-level system design & reasoning                                                                                             |
+| [Tech Stack](./docs/tech-stack.md)                       | Every technology used & why                                                                                                      |
+| [Service docs](./docs/services/)                         | Per-service deep dive, ER diagrams, sequence diagrams, Swagger                                                                   |
+| [Design](./docs/design.md)                               | Branding, naming, UI/UX system                                                                                                   |
+| [Deployment](./docs/deployment.md)                       | Infra setup, environments, how to deploy                                                                                         |
 | [Deployment Experience](./docs/deployment-experience.md) | Every real bug hit shipping this to production — Kafka storms, unmigrated DBs, SSL failures — and how each was diagnosed & fixed |
-| [Monitoring](./docs/monitoring.md) | Health checks, logging approach |
-| [Local Setup](./docs/local-setup.md) | Running the whole stack locally |
+| [Monitoring](./docs/monitoring.md)                       | Health checks, logging approach                                                                                                  |
+| [Local Setup](./docs/local-setup.md)                     | Running the whole stack locally                                                                                                  |
 
 ---
 
 ## Screenshots
 
-*(See [`docs/screenshots.md`](./docs/screenshots.md) for the full walkthrough, and the demo video linked there.)*
+_(See [`docs/screenshots.md`](./docs/screenshots.md) for the full walkthrough, and the demo video linked there.)_
 
 ---
 

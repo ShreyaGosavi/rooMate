@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import Image from "next/image";
+import Link from 'next/link';
+import Image from 'next/image';
 
 export default function ListingSuccessPage() {
   return (
@@ -23,13 +23,11 @@ export default function ListingSuccessPage() {
           </svg>
         </div>
 
-        <h1 className="text-2xl font-bold text-[#061b32]">
-          Listing Submitted!
-        </h1>
+        <h1 className="text-2xl font-bold text-[#061b32]">Listing Submitted!</h1>
         <p className="mt-3 text-sm text-[#061b32]/60 leading-relaxed">
-          Your property has been submitted successfully. Our team will review it
-          within <span className="font-semibold text-[#061b32]">24 hours</span>{" "}
-          and it will go live once verified.
+          Your property has been submitted successfully. Our team will review it within{' '}
+          <span className="font-semibold text-[#061b32]">24 hours</span> and it will go live once
+          verified.
         </p>
 
         <div className="mt-8 rounded-2xl border border-[#e2e8f0] bg-[#f8fafa] p-5 text-left space-y-3">
@@ -46,9 +44,7 @@ export default function ListingSuccessPage() {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <p className="text-sm text-[#061b32]/70">
-              Photos and ownership proof uploaded
-            </p>
+            <p className="text-sm text-[#061b32]/70">Photos and ownership proof uploaded</p>
           </div>
           <div className="flex items-start gap-3">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9fdbda]/30 mt-0.5">
@@ -63,9 +59,7 @@ export default function ListingSuccessPage() {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <p className="text-sm text-[#061b32]/70">
-              Listing sent for verification
-            </p>
+            <p className="text-sm text-[#061b32]/70">Listing sent for verification</p>
           </div>
           <div className="flex items-start gap-3">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9fdbda]/20 mt-0.5">

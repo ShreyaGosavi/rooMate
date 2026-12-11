@@ -1,15 +1,8 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from "@nestjs/common";
-import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
-import { Message, MessageDocument } from "./message.schema";
-import {
-  Conversation,
-  ConversationDocument,
-} from "../conversation/conversation.schema";
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Message, MessageDocument } from './message.schema';
+import { Conversation, ConversationDocument } from '../conversation/conversation.schema';
 
 @Injectable()
 export class MessageService {
@@ -27,12 +20,11 @@ export class MessageService {
     limit = 30,
   ): Promise<{ messages: MessageDocument[]; total: number }> {
     const conversation = await this.conversationModel.findById(conversationId);
-    if (!conversation) throw new NotFoundException("Conversation not found.");
+    if (!conversation) throw new NotFoundException('Conversation not found.');
 
     const isParticipant =
-      conversation.participant1Id === userId ||
-      conversation.participant2Id === userId;
-    if (!isParticipant) throw new ForbiddenException("Not your conversation.");
+      conversation.participant1Id === userId || conversation.participant2Id === userId;
+    if (!isParticipant) throw new ForbiddenException('Not your conversation.');
 
     const [messages, total] = await Promise.all([
       this.messageModel

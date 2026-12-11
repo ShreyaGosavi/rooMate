@@ -28,13 +28,13 @@ The `--legacy-peer-deps` flag is needed because of some peer dependency conflict
 
 The dev setup runs its own local Postgres, MongoDB, Redis, and Kafka in Docker — so most of the values (JWT secrets, DB URLs, Kafka broker) are already hardcoded with dev defaults in `docker-compose.dev.yml`. You don't need real credentials for any of that.
 
-You *do* need real credentials for a few third-party services that don't have a local equivalent:
+You _do_ need real credentials for a few third-party services that don't have a local equivalent:
 
-| Variable | Used by | Why you need it |
-|---|---|---|
+| Variable                                                                       | Used by | Why you need it                         |
+| ------------------------------------------------------------------------------ | ------- | --------------------------------------- |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` / `AWS_S3_BUCKET` | Listing | Image uploads go to real S3 even in dev |
-| `GOOGLE_MAPS_KEY` | Listing | Location/maps features |
-| `SENDGRID_API_KEY` | Email | Sending real emails even in dev |
+| `GOOGLE_MAPS_KEY`                                                              | Listing | Location/maps features                  |
+| `SENDGRID_API_KEY`                                                             | Email   | Sending real emails even in dev         |
 
 Create a `.env` file at the repo root with just these three sets of values. Everything else works out of the box.
 
@@ -79,4 +79,4 @@ Common first-run issue: Postgres needs a moment to initialize the three database
 
 ---
 
-*See also: [Architecture](architecture.md) · [Tech Stack](tech-stack.md) · [Deployment](deployment.md)*
+_See also: [Architecture](architecture.md) · [Tech Stack](tech-stack.md) · [Deployment](deployment.md)_

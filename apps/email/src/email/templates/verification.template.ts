@@ -1,4 +1,8 @@
-export const verificationTemplate = (email: string, token: string, apiUrl: string) => ({
+export const verificationTemplate = (
+  email: string,
+  token: string,
+  apiUrl: string,
+) => ({
   to: email,
   from: {
     name: 'RooMate',
